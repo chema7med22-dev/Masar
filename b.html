@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockchain Medical Laboratory — Results &amp; Claims Portal</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+    background:#070d19;color:#e2e8f0;
+    min-height:100vh;
+  }
+  /* ==================== LOGIN SCREEN ==================== */
+  #loginScreen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(circle at top right,#0d3b38 0%,#070d19 55%);
+  }
+  .login-card{
+    background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:28px 24px;
+    max-width:410px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.55);text-align:center;
+  }
+  .login-logo{
+    width:58px;height:58px;margin:0 auto 12px;border-radius:15px;
+    background:linear-gradient(135deg,#0E9F8E,#0d9488);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+    box-shadow:0 0 24px rgba(20,184,166,.35);
+  }
+  .login-card h1{margin:0;font-size:20px;color:#f8fafc;font-weight:800}
+  .login-card p{margin:6px 0 18px;font-size:13px;color:#94a3b8}
+  .login-card input{
+    width:100%;padding:11px 14px;border-radius:10px;border:1px solid #334155;
+    background:#070d19;color:#fff;font:inherit;font-size:16px;font-weight:800;
+    text-align:center;letter-spacing:3px;margin-bottom:12px;
+  }
+  .login-card input:focus{outline:2px solid #2dd4bf;border-color:#2dd4bf}
+  .login-err{color:#fca5a5;font-size:12.5px;min-height:18px;margin-bottom:8px;font-weight:700}
+
+  /* ==================== MAIN PORTAL ==================== */
+  #portalApp{display:none;max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+  .hero{
+    background:linear-gradient(135deg,#0b1324 0%,#0f172a 60%,#0a2e2c 100%);
+    border:1px solid #1e293b;border-radius:18px;padding:18px 20px;
+    display:flex;flex-direction:column;gap:14px;margin-bottom:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .brand-box{display:flex;align-items:center;gap:12px}
+  .brand-ic{
+    width:46px;height:46px;border-radius:12px;background:rgba(20,184,166,.16);
+    border:1px solid rgba(45,212,191,.45);display:flex;align-items:center;justify-content:center;font-size:22px;
+  }
+  .brand-box h2{margin:0;font-size:18px;color:#f8fafc;font-weight:800}
+  .brand-box small{color:#94a3b8;font-size:12.5px;display:block;margin-top:2px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;background:#070d19;padding:4px;border-radius:12px;border:1px solid #1e293b}
+  .tab-btn{
+    border:0;background:transparent;color:#94a3b8;padding:8px 16px;border-radius:9px;
+    font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;
+  }
+  .tab-btn.active{background:linear-gradient(135deg,#0E9F8E,#0d9488);color:#fff;box-shadow:0 0 14px rgba(20,184,166,.35)}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{
+    background:#0f172a;border:1px solid #1e293b;border-radius:13px;padding:12px 14px;
+  }
+  .kpi .lbl{font-size:11.5px;color:#94a3b8;font-weight:700}
+  .kpi .val{font-size:22px;font-weight:800;color:#2dd4bf;margin-top:3px}
+
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input,.toolbar select{
+    background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;
+    padding:8px 12px;font:inherit;font-size:13px;
+  }
+  .toolbar input{flex:1;min-width:220px}
+
+  .btn{
+    border:0;border-radius:9px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:700;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#1e293b;color:#f8fafc;
+  }
+  .btn:hover{opacity:.92}
+  .btn.teal{background:#0E9F8E;color:#fff}
+  .btn.mini{padding:5px 10px;font-size:12px;border-radius:7px}
+
+  .day-box{border:1px solid #1e293b;border-radius:13px;overflow:hidden;margin-bottom:12px;background:#0b1324}
+  .day-hdr{
+    background:linear-gradient(90deg,rgba(15,23,42,.95),rgba(14,159,142,.15));
+    padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    border-bottom:1px solid #1e293b;
+  }
+  .day-body{padding:12px 14px;display:flex;flex-wrap:wrap;gap:7px}
+  .case-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;
+    background:#0f172a;border:1px solid #334155;color:#e2e8f0;font-size:12px;cursor:pointer;
+  }
+  .case-pill:hover{border-color:#2dd4bf;background:#111c2d}
+  .case-pill.flagged{border-color:#ef4444;background:rgba(220,38,38,.18);color:#fecaca}
+
+  .claim-row{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    padding:12px 14px;border-radius:12px;border:1px solid #1e293b;background:#0b1324;margin-bottom:10px;
+  }
+  .claim-row.paid{border-color:#16a34a;background:rgba(22,163,74,.07)}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+  .badge.paid{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid rgba(74,222,128,.4)}
+  .badge.unpaid{background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
+
+  /* ==================== PREVIEW OVERLAY & EXACT A4 PRINT LAYOUTS ==================== */
+  #previewOverlay{display:none;position:fixed;inset:0;z-index:9999;background:#eef1f5;overflow:auto}
+  #previewOverlay.open{display:block}
+  #previewBar{
+    position:sticky;top:0;z-index:10;background:#12263F;color:#fff;padding:10px 18px;
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  }
+  #previewMsg{font-size:13px;color:#ffe9a8;font-weight:600}
+
+  /* Blockchain Serological A4 Report */
+  .bc-page{
+    width:210mm;height:297mm;margin:14px auto;background:#fff;position:relative;overflow:hidden;
+    padding:20mm 18mm 0;direction:ltr;text-align:left;box-shadow:0 2px 12px rgba(0,0,0,.22);
+    color:#1F2933;font-family:Calibri,Carlito,"Segoe UI",Tahoma,Arial,sans-serif;font-size:10pt;line-height:1.35;
+    page-break-after:always;break-after:page;
+  }
+  .bc-page:last-child{page-break-after:auto;break-after:auto}
+  .bc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:3.5mm;border-bottom:1.2pt solid #12263F}
+  .bc-brand{font-size:30pt;font-weight:bold;color:#12263F;line-height:1}
+  .bc-brand small{display:block;font-size:9pt;color:#0E9F8E;letter-spacing:.3px;margin-top:2mm;font-weight:bold}
+  .bc-hinfo{text-align:right;font-size:8.5pt;color:#6B7785;line-height:1.6}
+  .bc-rtitle{margin-top:9mm;font-size:14pt;font-weight:bold;color:#12263F}
+  .bc-rsub{font-size:8.8pt;color:#6B7785;margin-bottom:4mm}
+  table.bc-pt{width:100%;border-collapse:collapse;background:#F5F7FA;border-top:2pt solid #0E9F8E}
+  table.bc-pt td{padding:2mm 3mm;vertical-align:top;font-size:10pt}
+  table.bc-pt .l{font-size:7.4pt;font-weight:bold;color:#6B7785;display:block;margin-bottom:1px}
+  table.bc-pt .v{font-weight:bold;color:#12263F}
+  .bc-sec{margin-top:9mm;color:#0E9F8E;font-weight:bold;font-size:8.5pt}
+  table.bc-rt{width:100%;border-collapse:collapse;margin-top:2mm}
+  table.bc-rt th{font-size:8pt;color:#12263F;text-align:left;padding:2.4mm 1.5mm;border-top:.8pt solid #12263F;border-bottom:.8pt solid #12263F}
+  table.bc-rt td{padding:2.4mm 1.5mm;border-bottom:.4pt solid #DDE3EA;vertical-align:middle}
+  table.bc-rt .rg{font-size:8pt;line-height:1.35}
+  table.bc-rt .rv b.n{color:#12263F}
+  .bc-rem{margin-top:3mm;background:#F5F7FA;border-left:2.2mm solid #0E9F8E;padding:2mm 3mm 2mm 4mm;text-align:justify;font-size:9.6pt;line-height:1.45}
+  .bc-rem p{margin:1.4mm 0}
+  .bc-sig{position:absolute;left:18mm;right:18mm;bottom:30mm;display:flex;justify-content:space-between}
+  .bc-sig div{width:60mm;border-top:.5pt solid #6B7785;padding-top:1.4mm}
+  .bc-sig b{display:block;font-size:9pt;color:#12263F}
+  .bc-sig span{font-size:8pt;color:#6B7785}
+  .bc-ftr{position:absolute;left:18mm;right:18mm;bottom:5.5mm;border-top:.6pt solid #DDE3EA;padding-top:2.2mm;display:flex;justify-content:space-between;font-size:8pt;color:#6B7785}
+  .bc-ftr b{display:block;color:#12263F;font-size:8.5pt}
+  .bc-band{position:absolute;left:0;right:0;bottom:0;height:3mm;background:#12263F}
+  .bc-band i{position:absolute;right:0;top:0;bottom:0;width:42mm;background:#0E9F8E}
+
+  /* Masar -> Blockchain Official Financial Claim A4 */
+  .claim-page{
+    width:210mm;min-height:297mm;height:297mm;margin:14px auto;background:#fff;position:relative;overflow:hidden;
+    padding:14mm 14mm 16mm;direction:rtl;text-align:right;box-shadow:0 2px 12px rgba(0,0,0,.22);
+    color:#1F2933;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:9.5pt;line-height:1.4;
+    page-break-after:always;break-after:page;
+  }
+  .claim-page:last-child{page-break-after:auto;break-after:auto}
+  .cl-banner{background:#12263F;color:#fff;padding:12px 16px;border-bottom:3px solid #0E9F8E;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+  .cl-brand-wrap{display:flex;align-items:center;gap:10px}
+  .cl-logo-box{width:34px;height:34px;border-radius:6px;background:#0E9F8E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18pt;font-weight:800}
+  .cl-brand-name{font-size:15pt;font-weight:800;color:#fff;line-height:1.2}
+  .cl-brand-sub{font-size:7.8pt;color:#cbd5e1;margin-top:2px}
+  .cl-ref-box{text-align:left;font-size:8.5pt;line-height:1.55;color:#e2e8f0}
+  .cl-ref-title{color:#2dd4bf;font-weight:800;font-size:10pt}
+  table.cl-meta{width:100%;border-collapse:collapse;border:1.2px solid #0E9F8E;margin-bottom:10px;font-size:8.8pt}
+  table.cl-meta td{padding:6px 9px;border:1px solid #cbd5e1}
+  table.cl-meta td.k{background:#e6f7f5;color:#12263F;font-weight:700;width:19%}
+  table.cl-meta td.v{background:#fff;color:#0f172a;font-weight:700;width:31%}
+  table.cl-kpis{width:100%;border-collapse:collapse;border:1px solid #cbd5e1;margin-bottom:12px;text-align:center}
+  table.cl-kpis th{background:#f1f5f9;color:#475569;font-size:7.8pt;font-weight:700;padding:5px 4px;border:1px solid #cbd5e1}
+  table.cl-kpis td{background:#fff;color:#12263F;font-size:11.5pt;font-weight:800;padding:7px 4px;border:1px solid #cbd5e1}
+  table.cl-kpis th.net-h{background:#12263F;color:#cbd5e1;border-color:#12263F}
+  table.cl-kpis td.net-v{background:#12263F;color:#fff;font-size:13pt;border-color:#12263F}
+  .cl-sec-title{font-size:11pt;font-weight:800;color:#12263F;margin:8px 0 6px}
+  table.cl-tbl{width:100%;border-collapse:collapse;font-size:8.6pt;margin-bottom:10px}
+  table.cl-tbl th{background:#12263F;color:#fff;padding:6px 5px;font-weight:700;text-align:center;border:1px solid #12263F}
+  table.cl-tbl td{padding:5.5px 6px;border:1px solid #dde3ea;vertical-align:middle;text-align:center}
+  table.cl-tbl tr:nth-child(even) td{background:#f8fafc}
+  table.cl-tbl td.desc{text-align:left;direction:ltr;font-size:8.2pt;line-height:1.35;color:#475569}
+  table.cl-tbl td.desc b.wnv{color:#0E9F8E}
+  table.cl-tbl tr.cl-tot-row td{background:#f0fdfa !important;border-top:2px solid #0E9F8E;font-weight:800;color:#12263F;font-size:9.2pt}
+  table.cl-sum{width:100%;border-collapse:collapse;font-size:8.8pt;margin-bottom:12px}
+  table.cl-sum th{background:#0E9F8E;color:#fff;padding:6px 8px;font-weight:700;border:1px solid #0E9F8E;text-align:center}
+  table.cl-sum th:first-child{text-align:right}
+  table.cl-sum td{padding:6px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:700;color:#12263F}
+  table.cl-sum td:first-child{text-align:right;font-weight:600}
+  table.cl-sum tr.cl-net-bar td{background:#12263F;color:#fff;font-weight:800;font-size:9.5pt;border-color:#12263F;padding:7px 10px}
+  table.cl-sigs{width:100%;border-collapse:collapse;margin-top:10px;border:1px dashed #94a3b8}
+  table.cl-sigs td{width:33.33%;text-align:center;padding:10px 8px 14px;border:1px dashed #cbd5e1;vertical-align:top}
+  table.cl-sigs .st{font-weight:800;color:#12263F;font-size:8.8pt;margin-bottom:22px}
+  table.cl-sigs .sl{color:#64748b;font-size:8pt}
+  .cl-ftr{position:absolute;left:14mm;right:14mm;bottom:6mm;border-top:1.2px solid #0E9F8E;padding-top:4px;display:flex;justify-content:space-between;font-size:7.8pt;color:#64748b}
+
+  @page{size:A4;margin:0}
+  @media print{
+    *,*::before,*::after{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+    body{background:#fff !important}
+    #loginScreen,#portalApp,#previewBar{display:none !important}
+    #previewOverlay{position:static !important;display:block !important;background:#fff !important;overflow:visible !important}
+    .bc-page,.claim-page{margin:0 !important;box-shadow:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🧬</div>
+    <h1>Blockchain Medical Laboratory</h1>
+    <p>بوابة النتائج والمطالبات المالية المعتمدة</p>
+    <input type="password" id="pinInput" placeholder="أدخل كود الدخول (PIN)" autocomplete="off">
+    <div class="login-err" id="loginErr"></div>
+    <button type="button" class="btn teal" id="btnLogin" style="width:100%;justify-content:center;padding:11px;font-size:14px">🔓 دخول للبوابة</button>
+    <div style="margin-top:12px;font-size:11.5px;color:#64748b">Masar Medical Laboratory · Secure Partner Portal</div>
+  </div>
+</div>
+
+<div id="portalApp">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="brand-box">
+        <div class="brand-ic">🧬</div>
+        <div>
+          <h2>Blockchain Medical Laboratory — Portal</h2>
+          <small id="lastSyncLbl">جاري الاتصال بالسحابة...</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn teal mini" id="btnRefresh">🔄 تحديث البيانات</button>
+        <button type="button" class="btn mini" id="btnLogout">خروج</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="results">🧪 تقارير النتائج (<span id="cntRes">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="claims">💰 المطالبات المالية وحالة السداد (<span id="cntClm">0</span>)</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="portalKpis"></div>
+
+  <div id="tabResults">
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="resSearch" placeholder="🔎 بحث بكود المريض أو رقم Lab Ref أو التاريخ...">
+        <select id="resFilter">
+          <option value="all">كل الحالات</option>
+          <option value="flagged">Equivocal / Reactive فقط</option>
+        </select>
+      </div>
+      <div id="resList"></div>
+    </div>
+  </div>
+
+  <div id="tabClaims" style="display:none">
+    <div class="card">
+      <div class="toolbar">
+        <select id="clmFilter">
+          <option value="all">كل المطالبات</option>
+          <option value="unpaid">⏳ غير مسددة فقط</option>
+          <option value="paid">✅ مسددة فقط</option>
+        </select>
+      </div>
+      <div id="clmList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="previewOverlay">
+  <div id="previewBar">
+    <button type="button" class="btn teal" id="btnPrintNow">🖨️ طباعة / تحميل PDF</button>
+    <button type="button" class="btn" id="btnClosePrev">↩️ رجوع للبوابة</button>
+    <span id="previewMsg"></span>
+  </div>
+  <div id="previewPages"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const FIREBASE_DOC_URL = 'https://firestore.googleapis.com/v1/projects/culture-manager-lab/databases/(default)/documents/lis_labs/aahl-lab-v1/lab_to_lab/blockchain';
+  const TESTS = [
+    {k:'HBs',  name:'HBs Ag', desc:'Hepatitis B Surface Antigen', h:'HBs Ag'},
+    {k:'HCV',  name:'HCV AB', desc:'Hepatitis C Antibody',        h:'HCV Ab'},
+    {k:'HIV',  name:'HIV 1&amp;2 Ag/Ab Combo', desc:'',            h:'HIV 1&amp;2'},
+    {k:'VDRL', name:'VDRL',   desc:'Syphilis',                    h:'VDRL'},
+    {k:'WNV',  name:'West Nile Virus (WNV) IgM Antibodies', desc:'', h:'West Nile IgM'}
+  ];
+  const RNG = 'Not Detected: &lt; 0.90<br>Equivocal: 0.90 &ndash; 1.10<br>Detected: &gt; 1.10';
+  const PARAS = [
+    'Test was performed using Enzyme-Linked Immunosorbent Assay (ELISA) Technique.',
+    '<b>Clinical Evaluation:</b> Specific IgM antibodies typically emerge within 3 to 8 days following infection and indicate acute or recent Arbovirus exposure. A negative result effectively excludes active/acute West Nile virus neuroinvasive disease or systemic infection at the time of sampling.',
+    '<b>Clinical Consideration:</b> If serum was collected very early (&lt; 3&ndash;5 days) after symptom onset, antibody levels may be beneath detectable limits. If high clinical suspicion remains (e.g., unexplained acute febrile illness, meningoencephalitis), a convalescent sample collected 1 to 2 weeks later or WNV RT-PCR should be considered.',
+    "<b>Recommendation:</b> Correlate with the patient's presenting symptoms and clinical history. No serological evidence of acute West Nile Virus infection is detected."
+  ];
+
+  let portalData = { portalPin:'2026', batches:[], claims:[], updatedAt:'' };
+  let activeTab = 'results';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = x => x >= 10 ? String(Math.round(x * 10) / 10) : x.toFixed(2);
+  const pad4 = n => String(n).padStart(4, '0');
+
+  function interpret(key, raw){
+    if(key === 'VDRL'){
+      const s = String(raw || '').trim().toLowerCase();
+      if(s === 'negative') return {label:'Negative', num:'', color:'#16794C', kind:'neg'};
+      if(s === 'positive' || s === 'reactive') return {label:'Reactive', num:'', color:'#C0392B', kind:'pos'};
+      return null;
+    }
+    const t = String(raw || '').trim();
+    if(t === '' || isNaN(Number(t))) return null;
+    const x = Number(t);
+    if(x < 0.90) return {label:'Non-Reactive', num:fmt(x), color:'#16794C', kind:'neg'};
+    if(x <= 1.10) return {label:'Equivocal', num:fmt(x), color:'#B7791F', kind:'eq'};
+    return {label:'Reactive', num:fmt(x), color:'#C0392B', kind:'pos'};
+  }
+
+  function arabicMoneyWords(num){
+    const n = Math.round(Number(num) || 0);
+    if(n === 0) return 'صفر جنيه لا غير';
+    const ones = ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+    const teens = ['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+    const tens = ['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+    const hunds = ['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+    function u1000(x){
+      const p = [], h = Math.floor(x / 100), r = x % 100;
+      if(h) p.push(hunds[h]);
+      if(r >= 10 && r <= 19) p.push(teens[r - 10]);
+      else { if(r % 10) p.push(ones[r % 10]); if(Math.floor(r / 10)) p.push(tens[Math.floor(r / 10)]); }
+      return p.join(' و');
+    }
+    const ch = [], mil = Math.floor(n / 1000000), th = Math.floor((n % 1000000) / 1000), rs = n % 1000;
+    if(mil) ch.push(mil === 1 ? 'مليون' : mil === 2 ? 'مليونان' : u1000(mil) + (mil <= 10 ? ' ملايين' : ' مليوناً'));
+    if(th)  ch.push(th === 1 ? 'ألف' : th === 2 ? 'ألفان' : u1000(th) + (th <= 10 ? ' آلاف' : ' ألفاً'));
+    if(rs)  ch.push(u1000(rs));
+    return ch.join(' و') + ' جنيه لا غير';
+  }
+
+  async function fetchCloudData(){
+    const res = await fetch(FIREBASE_DOC_URL + '?t=' + Date.now());
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const doc = await res.json();
+    const raw = doc && doc.fields && doc.fields.dataJson && doc.fields.dataJson.stringValue;
+    if(raw){
+      const parsed = JSON.parse(raw);
+      portalData = {
+        portalPin: String(parsed.portalPin || (doc.fields.portalPin && doc.fields.portalPin.stringValue) || '2026').trim(),
+        batches: Array.isArray(parsed.batches) ? parsed.batches : [],
+        claims: Array.isArray(parsed.claims) ? parsed.claims : [],
+        updatedAt: parsed.updatedAt || ''
+      };
+    }
+    return portalData;
+  }
+
+  function renderPortal(){
+    const totalCases = portalData.batches.reduce((a, b) => a + (b.cases ? b.cases.length : 0), 0);
+    const totIssued = portalData.claims.reduce((a, c) => a + (Number(c.grandTotal) || 0), 0);
+    const totPaid   = portalData.claims.filter(c => c.paid).reduce((a, c) => a + (Number(c.grandTotal) || 0), 0);
+    const totUnpaid = totIssued - totPaid;
+
+    document.getElementById('cntRes').textContent = totalCases;
+    document.getElementById('cntClm').textContent = portalData.claims.length;
+    document.getElementById('lastSyncLbl').textContent = portalData.updatedAt
+      ? 'آخر تحديث من المعمل: ' + new Date(portalData.updatedAt).toLocaleString('ar-EG')
+      : 'متصل بالبوابة المعتمدة';
+
+    document.getElementById('portalKpis').innerHTML =
+      `<div class="kpi"><div class="lbl">إجمالي الحالات المتاحة</div><div class="val">${totalCases}</div></div>` +
+      `<div class="kpi"><div class="lbl">إجمالي المطالبات</div><div class="val">${totIssued.toLocaleString('en-US')} ج.م</div></div>` +
+      `<div class="kpi"><div class="lbl">تم سداده</div><div class="val" style="color:#4ade80">${totPaid.toLocaleString('en-US')} ج.م</div></div>` +
+      `<div class="kpi"><div class="lbl">متبقي للسداد</div><div class="val" style="color:#fbbf24">${totUnpaid.toLocaleString('en-US')} ج.م</div></div>`;
+
+    renderResultsList();
+    renderClaimsList();
+  }
+
+  function renderResultsList(){
+    const q = (document.getElementById('resSearch').value || '').trim().toLowerCase();
+    const flt = document.getElementById('resFilter').value;
+    const el = document.getElementById('resList');
+    const batches = portalData.batches.filter(b => (b.cases || []).some(c => {
+      if(flt === 'flagged' && !c.flagged) return false;
+      if(!q) return true;
+      return (c.code||'').toLowerCase().includes(q) || (c.labRef||'').toLowerCase().includes(q) || (b.date||'').toLowerCase().includes(q) || (b.dateAr||'').toLowerCase().includes(q);
+    }));
+    if(!batches.length){
+      el.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8">لا توجد نتائج مطابقة حالياً.</div>';
+      return;
+    }
+    el.innerHTML = batches.map(b => {
+      const pills = (b.cases || []).map((c, idx) => {
+        if(flt === 'flagged' && !c.flagged) return '';
+        if(q && !((c.code||'').toLowerCase().includes(q) || (c.labRef||'').toLowerCase().includes(q) || (b.date||'').toLowerCase().includes(q) || (b.dateAr||'').toLowerCase().includes(q))) return '';
+        return `<span class="case-pill ${c.flagged ? 'flagged' : ''}" data-print-one="${b.id}" data-idx="${idx}">` +
+               `<b>${esc(c.code)}</b> <span style="opacity:.7">(${esc(c.labRef || '')})</span>${c.flagged ? ' ⚠️' : ' ✅'}</span>`;
+      }).join('');
+      return `<div class="day-box">` +
+        `<div class="day-hdr">` +
+          `<div><b>📅 كشف يوم ${esc(b.dateAr || b.date)}</b> <span style="font-size:12px;color:#94a3b8">(${(b.cases||[]).length} حالة)</span></div>` +
+          `<button type="button" class="btn teal mini" data-print-day="${b.id}">🖨️ تحميل / طباعة تقارير اليوم PDF</button>` +
+        `</div>` +
+        `<div class="day-body">${pills}</div>` +
+      `</div>`;
+    }).join('');
+  }
+
+  function renderClaimsList(){
+    const flt = document.getElementById('clmFilter').value;
+    const el = document.getElementById('clmList');
+    const list = portalData.claims.filter(c => flt === 'all' || (flt === 'paid' ? !!c.paid : !c.paid));
+    if(!list.length){
+      el.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8">لا توجد مطالبات مالية متاحة.</div>';
+      return;
+    }
+    el.innerHTML = list.map(cl => {
+      const isPaid = !!cl.paid;
+      return `<div class="claim-row ${isPaid ? 'paid' : ''}">` +
+        `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">` +
+          `<b>📄 ${esc(cl.ref)}</b> · <span>${esc(cl.dateAr)}</span> · ` +
+          `<b style="color:#2dd4bf">${Number(cl.grandTotal||0).toLocaleString('en-US')} ج.م</b> ` +
+          `<span style="font-size:12px;color:#94a3b8">(${(cl.cases||[]).length} حالة)</span>` +
+          `<span class="badge ${isPaid ? 'paid' : 'unpaid'}">${isPaid ? '✅ تم السداد' + (cl.paidAt ? ' (' + esc(cl.paidAt) + ')' : '') : '⏳ غير مسددة'}</span>` +
+        `</div>` +
+        `<button type="button" class="btn teal mini" data-print-claim="${cl.id}">🖨️ تحميل / طباعة المطالبة PDF</button>` +
+      `</div>`;
+    }).join('');
+  }
+
+  function buildReportPageHTML(c, origIdx, totalPages, dateStr, labRefStr, pageNum){
+    let rows = '', wnvNeg = false;
+    TESTS.forEach(t => {
+      if(!c.sel || !c.sel[t.k]) return;
+      const r = interpret(t.k, c.val && c.val[t.k]);
+      if(!r) return;
+      if(t.k === 'WNV' && r.kind === 'neg') wnvNeg = true;
+      rows += `<tr><td><b>${t.name}</b>${t.desc ? ' <span style="color:#6B7785">(' + t.desc + ')</span>' : ''}</td>` +
+              `<td class="rv"><b style="color:${r.color}">${r.label}</b>${r.num ? '&nbsp; <b class="n">' + r.num + '</b>' : ''}</td>` +
+              `<td class="rg">${t.k === 'VDRL' ? 'Negative' : RNG}</td></tr>`;
+    });
+    const paras = wnvNeg ? PARAS : PARAS.slice(0, 1);
+    const ageStr = /^\d+$/.test(String(c.age || '').trim()) ? (String(c.age).trim() + ' Years') : esc(c.age);
+    return `<div class="bc-page">` +
+      `<div class="bc-hdr"><div class="bc-brand">Blockchain<small>MEDICAL LABORATORY</small></div>` +
+      `<div class="bc-hinfo">Virology &amp; Immunology Department<br>Report date: ${esc(dateStr)}<br>Lab ref: ${esc(labRefStr)}</div></div>` +
+      `<div class="bc-rtitle">Serological Diagnostic Report</div>` +
+      `<div class="bc-rsub">Enzyme Immunoassay (ELISA) - Serum analysis</div>` +
+      `<table class="bc-pt"><tr>` +
+        `<td style="width:36%"><span class="l">PATIENT</span><span class="v">Case #${origIdx + 1} (${esc(c.code)})</span></td>` +
+        `<td style="width:22%"><span class="l">AGE</span>${ageStr}</td>` +
+        `<td style="width:20%"><span class="l">SPECIMEN</span>Serum Sample</td>` +
+        `<td style="width:22%"><span class="l">METHODOLOGY</span>ELISA Technique</td>` +
+      `</tr></table>` +
+      `<div class="bc-sec">TEST RESULTS</div>` +
+      `<table class="bc-rt"><tr><th style="width:46%">TEST</th><th style="width:26%">RESULT</th><th style="width:28%">REFERENCE RANGE</th></tr>${rows}</table>` +
+      `<div class="bc-sec">CLINICAL NOTE / REMARKS</div>` +
+      `<div class="bc-rem">${paras.map(p => '<p>' + p + '</p>').join('')}</div>` +
+      `<div class="bc-sig"><div><b>Medical Virologist</b><span>Quality Control Verified</span></div><div><b>Laboratory Director</b><span>Consultant Pathologist</span></div></div>` +
+      `<div class="bc-ftr"><div><b>Blockchain Medical Laboratory</b>This report relates only to the sample tested.</div><div>Page ${pageNum} of ${totalPages}</div></div>` +
+      `<div class="bc-band"><i></i></div></div>`;
+  }
+
+  function buildClaimPagesHTML(cl){
+    const p = cl.prices || { WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0 };
+    const wnvP = Number(p.WNV) || 0;
+    const virP = [p.HBs, p.HCV, p.HIV, p.VDRL].map(x => Number(x) || 0);
+    const virUni = virP.every(v => v === virP[0]);
+    const virLbl = virUni ? `HBsAg / HCV / HIV / VDRL = ${virP[0]}` : `HBs(${virP[0]}) / HCV(${virP[1]}) / HIV(${virP[2]}) / VDRL(${virP[3]})`;
+    const fmtN = n => Number(n || 0).toLocaleString('en-US');
+
+    let totalTests = 0, wnvCount = 0, compCount = 0, grandTotal = 0;
+    const compNums = [];
+    const labels = { WNV:'West Nile Virus igM', HBs:'HBs Ag.', HCV:'HCV AB', HIV:'HIV 1&2 Ag/Ab Combo', VDRL:'VDRL' };
+    const rows = (cl.cases || []).map((c, i) => {
+      let rc = 0, rt = 0, hasC = false;
+      const parts = [];
+      ['WNV','HBs','HCV','HIV','VDRL'].forEach(k => {
+        if(!c.sel || !c.sel[k]) return;
+        const u = Number(p[k]) || 0;
+        rc++; totalTests++; rt += u; grandTotal += u;
+        if(k === 'WNV'){ wnvCount++; parts.push(`<b class="wnv">${labels[k]} (${u})</b>`); }
+        else { compCount++; hasC = true; parts.push(`${labels[k]} (${u})`); }
+      });
+      if(hasC) compNums.push(i + 1);
+      return { idx: i + 1, code: c.code, age: c.age, desc: parts.join(' | '), cnt: rc, tot: rt };
+    });
+
+    const pagesRows = [];
+    if(rows.length <= 10) pagesRows.push(rows);
+    else {
+      pagesRows.push(rows.slice(0, 10));
+      let cur = 10;
+      while(cur < rows.length){
+        const take = (rows.length - cur) <= 12 ? (rows.length - cur) : 13;
+        pagesRows.push(rows.slice(cur, cur + take));
+        cur += take;
+      }
+    }
+    const extraPg = (pagesRows.length === 1 && rows.length > 6) || (pagesRows.length > 1 && pagesRows[pagesRows.length - 1].length > 12);
+    const totalPages = pagesRows.length + (extraPg ? 1 : 0);
+    const compNote = compNums.length ? (compNums[0] === compNums[compNums.length - 1] ? ` (الحالة ${compNums[0]})` : ` (الحالات من ${compNums[0]} إلى ${compNums[compNums.length - 1]})`) : '';
+
+    const sumSigs =
+      `<div class="cl-sec-title">ملخص إحصائي للتحاليل وفئات التسعير</div>` +
+      `<table class="cl-sum"><thead><tr><th>اسم التحليل / البند</th><th style="width:14%">العدد</th><th style="width:16%">سعر الوحدة</th><th style="width:18%">الإجمالي</th></tr></thead><tbody>` +
+      `<tr><td>تحليل West Nile Virus igM (WNV)</td><td>${wnvCount}</td><td>${fmtN(wnvP)}</td><td>${fmtN(wnvCount * wnvP)}</td></tr>` +
+      `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compNote}</td><td>${compCount}</td><td>${virUni ? fmtN(virP[0]) : 'متنوع'}</td><td>${fmtN(grandTotal - wnvCount * wnvP)}</td></tr>` +
+      `<tr class="cl-net-bar"><td colspan="3" style="text-align:right">صافي إجمالي المطالبة المالية المستحقة — فقط وقدره: ${esc(arabicMoneyWords(grandTotal))}</td><td>${fmtN(grandTotal)}</td></tr>` +
+      `</tbody></table>` +
+      `<table class="cl-sigs"><tr>` +
+        `<td><div class="st">إعداد الحسابات المالية</div><div class="sl">التوقيع: ..........................</div></td>` +
+        `<td><div class="st">مراجعة واعتماد إدارة المعمل</div><div class="sl">التوقيع: ..........................</div></td>` +
+        `<td><div class="st">خاتم معمل مسار الرسمي</div><div class="sl">الختم والتاريخ</div></td>` +
+      `</tr></table>`;
+
+    const ftr = n => `<div class="cl-ftr"><span>معمل مسار للتحاليل الطبية — مطالبة مالية (بلوكتشين لاب | ${esc(cl.dateAr)})</span><span dir="ltr">Page ${n} of ${totalPages}</span></div>`;
+    let out = '';
+    pagesRows.forEach((chunk, pi) => {
+      let b = '';
+      if(pi === 0){
+        b += `<div class="cl-banner"><div class="cl-brand-wrap"><div class="cl-logo-box">م</div><div><div class="cl-brand-name">معمل مسار للتحاليل الطبية</div><div class="cl-brand-sub">MASAR MEDICAL LABORATORY — للتحاليل الطبية المتخصصة والفحوصات الفيروسية</div></div></div>` +
+             `<div class="cl-ref-box"><div class="cl-ref-title">مطالبة مالية رسمية</div><div>التاريخ: ${esc(cl.dateAr)}</div><div>المرجع: ${esc(cl.ref)}</div></div></div>` +
+             `<table class="cl-meta"><tr><td class="k">الجهة الموجه إليها:</td><td class="v">بلوكتشين لاب — Blockchain Labs</td><td class="k">تاريخ الكشف الوارد:</td><td class="v">${esc(cl.dateAr)}${cl.dateEn ? ' (' + esc(cl.dateEn) + ')' : ''}</td></tr>` +
+             `<tr><td class="k">تسعير WNV المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtN(wnvP)}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${esc(virLbl)}</td></tr></table>` +
+             `<table class="cl-kpis"><tr><th>إجمالي عدد الحالات</th><th>إجمالي الفحوصات المنفذة</th><th>فحوصات WNV (فئة ${fmtN(wnvP)})</th><th>الفحوصات المصاحبة</th><th class="net-h">صافي المطالبة المالية</th></tr>` +
+             `<tr><td>${rows.length} حالة</td><td>${totalTests} فحصاً</td><td>${wnvCount} فحصاً</td><td>${compCount} فحصاً</td><td class="net-v">${fmtN(grandTotal)}</td></tr></table>` +
+             `<div class="cl-sec-title">بيان تفصيلي بالحالات والتحاليل الطبية المنفذة (كشف ${esc(cl.dateAr)})</div>`;
+      }
+      const rHtml = chunk.map(r => `<tr><td style="width:6%">${r.idx}</td><td style="width:16%;font-weight:700" dir="ltr">${esc(r.code)}</td><td style="width:7%">${esc(r.age)}</td><td class="desc">${r.desc}</td><td style="width:8%">${r.cnt}</td><td style="width:11%;font-weight:700">${fmtN(r.tot)}</td></tr>`).join('');
+      const totR = pi === 0 ? `<tr class="cl-tot-row"><td colspan="4" style="text-align:right">إجمالي الحالات والفحوصات بالكشف (${rows.length} حالة)</td><td>${totalTests} فحصاً</td><td>${fmtN(grandTotal)}</td></tr>` : '';
+      b += `<table class="cl-tbl"><thead><tr><th style="width:6%">م</th><th style="width:16%">كود المريض</th><th style="width:7%">السن</th><th>التحاليل الطبية وتفصيل التسعير</th><th style="width:8%">العدد</th><th style="width:11%">الإجمالي</th></tr></thead><tbody>${rHtml}${totR}</tbody></table>`;
+      if(pi === pagesRows.length - 1 && !extraPg) b += sumSigs;
+      out += `<div class="claim-page">${b}${ftr(pi + 1)}</div>`;
+    });
+    if(extraPg) out += `<div class="claim-page">${sumSigs}${ftr(totalPages)}</div>`;
+    return out;
+  }
+
+  function openPreview(pagesHtml, msg){
+    document.getElementById('previewPages').innerHTML = pagesHtml;
+    document.getElementById('previewMsg').textContent = msg;
+    document.getElementById('previewOverlay').classList.add('open');
+  }
+
+  async function attemptLogin(){
+    const pin = (document.getElementById('pinInput').value || '').trim();
+    const errEl = document.getElementById('loginErr');
+    errEl.textContent = '⏳ جاري التحقق...';
+    try{
+      await fetchCloudData();
+      if(pin === portalData.portalPin){
+        try{ sessionStorage.setItem('bc_portal_auth', '1'); }catch(e){}
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('portalApp').style.display = 'block';
+        renderPortal();
+      }else{
+        errEl.textContent = '❌ كود الدخول غير صحيح';
+      }
+    }catch(e){
+      errEl.textContent = '⚠️ تعذّر الاتصال بقاعدة البيانات السحابية. تأكد من الإنترنت.';
+    }
+  }
+
+  document.getElementById('btnLogin').addEventListener('click', attemptLogin);
+  document.getElementById('pinInput').addEventListener('keydown', e => { if(e.key === 'Enter') attemptLogin(); });
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    try{ sessionStorage.removeItem('bc_portal_auth'); }catch(e){}
+    location.reload();
+  });
+  document.getElementById('btnRefresh').addEventListener('click', async () => {
+    try{ await fetchCloudData(); renderPortal(); }catch(e){}
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+    activeTab = b.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('tabResults').style.display = activeTab === 'results' ? 'block' : 'none';
+    document.getElementById('tabClaims').style.display  = activeTab === 'claims'  ? 'block' : 'none';
+  }));
+  document.getElementById('resSearch').addEventListener('input', renderResultsList);
+  document.getElementById('resFilter').addEventListener('change', renderResultsList);
+  document.getElementById('clmFilter').addEventListener('change', renderClaimsList);
+
+  document.getElementById('resList').addEventListener('click', e => {
+    const p1 = e.target.closest('[data-print-one]');
+    if(p1){
+      const b = portalData.batches.find(x => x.id === p1.dataset.printOne);
+      if(!b) return;
+      const idx = +p1.dataset.idx;
+      const c = b.cases[idx];
+      const yr = (b.dateKey || '2026').slice(0, 4);
+      const ref = c.labRef || `LAB-${yr}-${pad4((b.ref0 || 1800) + idx)}`;
+      openPreview(buildReportPageHTML(c, idx, 1, b.date, ref, 1), `تقرير الحالة ${c.code}`);
+      return;
+    }
+    const pd = e.target.closest('[data-print-day]');
+    if(pd){
+      const b = portalData.batches.find(x => x.id === pd.dataset.printDay);
+      if(!b) return;
+      const yr = (b.dateKey || '2026').slice(0, 4);
+      const html = (b.cases || []).map((c, i) => buildReportPageHTML(c, i, b.cases.length, b.date, c.labRef || `LAB-${yr}-${pad4((b.ref0||1800)+i)}`, i + 1)).join('');
+      openPreview(html, `تقارير يوم ${b.dateAr || b.date} (${b.cases.length} تقرير)`);
+    }
+  });
+
+  document.getElementById('clmList').addEventListener('click', e => {
+    const pc = e.target.closest('[data-print-claim]');
+    if(pc){
+      const cl = portalData.claims.find(x => x.id === pc.dataset.printClaim);
+      if(cl) openPreview(buildClaimPagesHTML(cl), `مطالبة مالية ${cl.ref} — ${cl.paid ? '✅ تم السداد' : '⏳ غير مسددة'}`);
+    }
+  });
+
+  document.getElementById('btnClosePrev').addEventListener('click', () => document.getElementById('previewOverlay').classList.remove('open'));
+  document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') document.getElementById('previewOverlay').classList.remove('open'); });
+})();
+</script>
+</body>
+</html>
