@@ -1998,7 +1998,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         <span class="sb-l2l-caret sb-text">▾</span>
       </button>
       <div class="sb-l2l-sub" id="l2lSubMenu">
-        <button type="button" class="sb-item" data-l2l-partner="blockchain" title="Blockchain Medical Laboratory (v2.6)">
+        <button type="button" class="sb-item" data-l2l-partner="blockchain" title="Blockchain Medical Laboratory (v2.7)">
           <span class="sb-text">🧬 Blockchain</span>
           <span class="sb-count" id="cntL2LBlockchain" style="background:#0e9f8e;color:#fff">0</span>
         </button>
@@ -2735,15 +2735,30 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             </div>
           </div>
 
-          <!-- PARTNER 2: ELRAHMA (READY FOR NEXT PHASE) -->
+          <!-- PARTNER 2: ELRAHMA (LINKED LIVE WITH MAIN LIS VISITS) -->
           <div id="l2lPartnerElrahma" style="display:none">
-            <div class="bc-card" style="text-align:center;padding:36px 20px">
-              <div style="font-size:40px;margin-bottom:10px">🏥</div>
-              <h3 style="margin:0 0 6px">معمل الرحمة — Elrahma Lab (Lab to Lab)</h3>
-              <p class="bc-note" style="max-width:520px;margin:0 auto 16px">
-                تم تجهيز مساحة معمل الرحمة داخل قسم <b>Lab to Lab</b>، وسيتم تفعيل شاشة النتائج والمطالبة المالية الخاصة به (بناءً على قائمة PRICE 2026) بعد الانتهاء من وحدة Blockchain.
-              </p>
-              <button type="button" class="bc-btn teal" id="btnBackToBlockchain">الانتقال إلى وحدة Blockchain</button>
+            <div class="bc-card" style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+                <div>
+                  <h3 style="margin:0;color:#f8fafc">🏥 حالات معمل الرحمة — Elrahma Lab (مربوطة تلقائياً بزيارات المعمل)</h3>
+                  <div style="font-size:12px;color:#94a3b8;margin-top:3px">أي زيارة مسجلة باسم شريك «الرحمة / Elrahma» في برنامج المعمل تظهر هنا تلقائياً لمتابعة النتائج والطباعة والمطالبة.</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="bc-btn teal" id="rhBtnNewVisit">➕ تسجيل زيارة جديدة للرحمة</button>
+                  <button type="button" class="bc-btn sec" id="rhBtnPrintClaim">🧾 طباعة كشف ومطالبة الرحمة</button>
+                </div>
+              </div>
+              <div id="rhKpiRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+                <input type="text" id="rhSearch" placeholder="🔎 بحث باسم المريض أو رقم الزيارة أو التحليل..." style="flex:1;min-width:200px;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px">
+                <input type="month" id="rhMonth" style="background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px">
+                <select id="rhStatus" style="background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px">
+                  <option value="all">كل الحالات</option>
+                  <option value="pending">قيد الانتظار / المراجعة</option>
+                  <option value="completed">مكتملة / معتمدة</option>
+                </select>
+              </div>
+              <div id="rhVisitsWrap" style="overflow-x:auto"></div>
             </div>
           </div>
         </div>
@@ -3365,7 +3380,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     {code:'IBIL', name:'Indirect Bilirubin', dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', panel:'LFT', type:'numeric', unit:'mg/dL', price:0, ref:{M:[0.1,0.9], F:[0.1,0.9], C:[0.1,0.9]}, formula:'IBIL'},
     {code:'TP', name:'Total Protein', dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', method:'Biuret Colorimetric Assay', panel:'LFT', type:'numeric', unit:'g/dL', price:70, ref:{M:[6.4,8.3], F:[6.4,8.3], C:[6.0,8.0]}},
     {code:'ALB', name:'Serum Albumin', dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', method:'BCG Colorimetric Assay', panel:'LFT', type:'numeric', unit:'g/dL', price:70, ref:{M:[3.5,5.2], F:[3.5,5.2], C:[3.5,5.2]}},
-    {code:'AGR', name:'A/G Ratio', dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', panel:'LFT', type:'numeric', unit:'ratio', price:0, ref:{M:[1.1,2.5], F:[1.1,2.5], C:[1.1,2.5]}, formula:'AGR'},
+    {code:'AGR', name:'A/G Ratio', formula:'AGR', requires:['TP','ALB','GLOB'], dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', panel:'LFT', type:'numeric', unit:'ratio', price:0, ref:{M:[1.1,2.5], F:[1.1,2.5], C:[1.1,2.5]}, formula:'AGR'},
 
     // CLINICAL CHEMISTRY — KIDNEY (KFT)
     {code:'UREA', name:'Serum Urea', dept:'Clinical Chemistry', subGroup:'RENAL FUNCTION PROFILE', method:'Urease-GLDH Kinetic Assay', panel:'KFT', type:'numeric', unit:'mg/dL', price:70, ref:{M:[15,45], F:[15,45], C:[10,36]}},
@@ -3447,7 +3462,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     // IRON PROFILE
     {code:'FE', name:'Serum Iron', dept:'Clinical Chemistry', subGroup:'IRON & ANEMIA PROFILE', method:'FerroZine Colorimetric Assay', panel:'IRON', type:'numeric', unit:'µg/dL', price:110, ref:{M:[65,175], F:[50,170], C:[50,120]}},
     {code:'TIBC', name:'Total Iron Binding Capacity (TIBC)', dept:'Clinical Chemistry', subGroup:'IRON & ANEMIA PROFILE', method:'Direct Colorimetric Assay', panel:'IRON', type:'numeric', unit:'µg/dL', price:110, ref:{M:[250,450], F:[250,450], C:[250,400]}},
-    {code:'TSAT', name:'Transferrin Saturation (Calc)', dept:'Clinical Chemistry', subGroup:'IRON & ANEMIA PROFILE', method:'Calculated (Iron / TIBC × 100)', panel:'IRON', type:'numeric', unit:'%', price:0, ref:{M:[20,50], F:[15,50], C:[15,45]}, formula:'TSAT'},
+    {code:'TSAT', name:'Transferrin Saturation (Calc)', formula:'TSAT', requires:['FE','TIBC'], dept:'Clinical Chemistry', subGroup:'IRON & ANEMIA PROFILE', method:'Calculated (Iron / TIBC × 100)', panel:'IRON', type:'numeric', unit:'%', price:0, ref:{M:[20,50], F:[15,50], C:[15,45]}, formula:'TSAT'},
     {code:'FERR', name:'Serum Ferritin', dept:'Immunology & Hormones', subGroup:'IRON & ANEMIA PROFILE', method:'Automated Electrochemiluminescence (ECLIA)', panel:'IRON', type:'numeric', unit:'ng/mL', price:230, ref:{M:[30,400], F:[13,150], C:[7,140]}},
 
     // ELECTROLYTES & MINERALS
@@ -3484,26 +3499,28 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     {code:'LDH', name:'Lactate Dehydrogenase (LDH)', dept:'Clinical Chemistry', subGroup:'LIVER FUNCTION ENZYMES', method:'IFCC UV Kinetic Assay', type:'numeric', unit:'U/L', price:120, ref:{M:[135,225], F:[135,225], C:[120,300]}},
     {code:'AMY', name:'Serum Amylase', dept:'Clinical Chemistry', subGroup:'PANCREATIC ENZYMES', method:'EPS-G7 Kinetic Assay', panel:'PANCR', type:'numeric', unit:'U/L', price:140, ref:{M:[28,100], F:[28,100], C:[28,100]}},
     {code:'LIP', name:'Serum Lipase', dept:'Clinical Chemistry', subGroup:'PANCREATIC ENZYMES', method:'Enzymatic Colorimetric Assay', panel:'PANCR', type:'numeric', unit:'U/L', price:160, ref:{M:[13,60], F:[13,60], C:[13,60]}},
-    {code:'GLOB', name:'Serum Globulin (Calc)', dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', method:'Calculated (Total Protein - Albumin)', panel:'LFT', type:'numeric', unit:'g/dL', price:0, ref:{M:[2.0,3.5], F:[2.0,3.5], C:[2.0,3.5]}, formula:'GLOB'},
-    {code:'DERITIS', name:'AST / ALT Ratio (De Ritis)', dept:'Clinical Chemistry', subGroup:'LIVER FUNCTION ENZYMES', method:'Calculated Ratio (AST / ALT)', panel:'LFT', type:'numeric', unit:'ratio', price:0, ref:{M:[0.7,1.5], F:[0.7,1.5], C:[0.7,1.5]}, formula:'DERITIS'},
+    {code:'GLOB', name:'Serum Globulin (Calc)', formula:'GLOB', requires:['TP','ALB'], dept:'Clinical Chemistry', subGroup:'BILIRUBIN & PROTEINS', method:'Calculated (Total Protein - Albumin)', panel:'LFT', type:'numeric', unit:'g/dL', price:0, ref:{M:[2.0,3.5], F:[2.0,3.5], C:[2.0,3.5]}, formula:'GLOB'},
+    {code:'DERITIS', name:'AST / ALT Ratio (De Ritis)', formula:'DERITIS', requires:['AST','ALT'], dept:'Clinical Chemistry', subGroup:'LIVER FUNCTION ENZYMES', method:'Calculated Ratio (AST / ALT)', panel:'LFT', type:'numeric', unit:'ratio', price:0, ref:{M:[0.7,1.5], F:[0.7,1.5], C:[0.7,1.5]}, formula:'DERITIS'},
 
     // EXTENDED RENAL PROFILE & CALCULATIONS
     {code:'BUN', name:'Blood Urea Nitrogen (BUN Calc)', dept:'Clinical Chemistry', subGroup:'RENAL FUNCTION PROFILE', method:'Calculated (Urea / 2.14)', panel:'RENAL_ADV', type:'numeric', unit:'mg/dL', price:0, ref:{M:[7,20], F:[7,20], C:[5,18]}, formula:'BUN'},
-    {code:'BUNCR', name:'BUN / Creatinine Ratio (Calc)', dept:'Clinical Chemistry', subGroup:'RENAL FUNCTION PROFILE', method:'Calculated Ratio (BUN / Creatinine)', panel:'RENAL_ADV', type:'numeric', unit:'ratio', price:0, ref:{M:[10,20], F:[10,20], C:[10,20]}, formula:'BUNCR'},
+    {code:'BUNCR', name:'BUN / Creatinine Ratio (Calc)', formula:'BUNCR', requires:['UREA','BUN','CREAT'], dept:'Clinical Chemistry', subGroup:'RENAL FUNCTION PROFILE', method:'Calculated Ratio (BUN / Creatinine)', panel:'RENAL_ADV', type:'numeric', unit:'ratio', price:0, ref:{M:[10,20], F:[10,20], C:[10,20]}, formula:'BUNCR'},
     {code:'EGFR', name:'eGFR (CKD-EPI 2021)', dept:'Clinical Chemistry', subGroup:'RENAL FUNCTION PROFILE', method:'Calculated CKD-EPI 2021 (Age & Sex)', panel:'RENAL_ADV', type:'numeric', unit:'mL/min/1.73m²', price:0, ref:{M:[90,140], F:[90,140], C:[90,140]}, normalText:'>= 90 (Normal)', formula:'EGFR'},
-    {code:'MALB', name:'Urine Microalbumin', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Immunoturbidimetric Assay', type:'numeric', unit:'mg/L', price:180, ref:{M:[0,20], F:[0,20], C:[0,20]}},
-    {code:'UCREAT', name:'Urine Creatinine (Random)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Jaffe Kinetic Assay', type:'numeric', unit:'mg/dL', price:80, ref:{M:[20,320], F:[20,275], C:[15,250]}},
-    {code:'ACR', name:'Albumin / Creatinine Ratio (ACR)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Calculated (Microalbumin / U-Creat × 100)', type:'numeric', unit:'mg/g', price:220, ref:{M:[0,30], F:[0,30], C:[0,30]}, normalText:'< 30 (Normal)', formula:'ACR'},
+    {code:'MALB', name:'Albumin in Urine (Microalbumin)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Immunoturbidimetric Assay', panel:'ACR_P', type:'numeric', unit:'mg/L', price:180, ref:{M:[0,20], F:[0,20], C:[0,20]}},
+    {code:'UCREAT', name:'Creatinine in Urine (Random)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Jaffe Kinetic Assay', panel:'ACR_P', type:'numeric', unit:'mg/dL', price:80, ref:{M:[20,320], F:[20,275], C:[15,250]}},
+    {code:'ACR', name:'Albumin / Creatinine Ratio (ACR)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Calculated (Urine Alb [mg/L] × 100 / Urine Creat [mg/dL])', panel:'ACR_P', formula:'ACR', requires:['MALB','UCREAT'], type:'numeric', unit:'mg Alb/g Creat', price:220, ref:{M:[0,30], F:[0,30], C:[0,30]}, normalText:'< 30 (Normal) | 30–300 (Microalbuminuria) | > 300 (Macroalbuminuria)'},
+    {code:'UPROT', name:'Protein in Urine (Random)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Pyrogallol Red Colorimetric Assay', panel:'UPCR_P', type:'numeric', unit:'mg/dL', price:90, ref:{M:[0,15], F:[0,15], C:[0,15]}},
+    {code:'UPCR', name:'Protein / Creatinine Ratio (UPCR)', dept:'Clinical Chemistry', subGroup:'URINE CHEMISTRY & ACR', method:'Calculated (Urine Protein / Urine Creat × 1000)', panel:'UPCR_P', formula:'UPCR', requires:['UPROT','UCREAT'], type:'numeric', unit:'mg Prot/g Creat', price:160, ref:{M:[0,200], F:[0,200], C:[0,200]}, normalText:'< 200 mg/g (Normal) | ≥ 200 (Proteinuria)'},
 
     // BONE & ELECTROLYTES
-    {code:'CACORR', name:'Corrected Calcium (Calc)', dept:'Clinical Chemistry', subGroup:'ELECTROLYTES & MINERALS', method:'Payne Formula: Ca + 0.8×(4.0 - Alb)', panel:'ELEC', type:'numeric', unit:'mg/dL', price:0, ref:{M:[8.6,10.2], F:[8.6,10.2], C:[8.8,10.8]}, formula:'CACORR'},
+    {code:'CACORR', name:'Corrected Calcium (Calc)', formula:'CACORR', requires:['CA','ALB'], dept:'Clinical Chemistry', subGroup:'ELECTROLYTES & MINERALS', method:'Payne Formula: Ca + 0.8×(4.0 - Alb)', panel:'ELEC', type:'numeric', unit:'mg/dL', price:0, ref:{M:[8.6,10.2], F:[8.6,10.2], C:[8.8,10.8]}, formula:'CACORR'},
     {code:'PHOS', name:'Serum Phosphorus (Inorganic)', dept:'Clinical Chemistry', subGroup:'ELECTROLYTES & MINERALS', method:'Phosphomolybdate UV Assay', panel:'ELEC', type:'numeric', unit:'mg/dL', price:90, ref:{M:[2.5,4.5], F:[2.5,4.5], C:[4.0,7.0]}},
 
     // EXTENDED LIPIDS & INSULIN RESISTANCE
     {code:'NONHDL', name:'Non-HDL Cholesterol (Calc)', dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated (Total Chol - HDL)', panel:'LIPID', type:'numeric', unit:'mg/dL', price:0, ref:{M:[0,160], F:[0,160], C:[0,145]}, formula:'NONHDL'},
-    {code:'CHOLHDL', name:'Cardiac Risk Ratio (Chol / HDL)', dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated Risk Index', panel:'LIPID', type:'numeric', unit:'ratio', price:0, ref:{M:[0,5.0], F:[0,4.5], C:[0,4.5]}, formula:'CHOLHDL'},
+    {code:'CHOLHDL', name:'Cardiac Risk Ratio (Chol / HDL)', formula:'CHOLHDL', requires:['CHOL','HDL'], dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated Risk Index', panel:'LIPID', type:'numeric', unit:'ratio', price:0, ref:{M:[0,5.0], F:[0,4.5], C:[0,4.5]}, formula:'CHOLHDL'},
     {code:'INS', name:'Fasting Serum Insulin', dept:'Immunology & Hormones', subGroup:'GLYCEMIC & INSULIN RESISTANCE', method:'Automated ECLIA Assay', panel:'IR', type:'numeric', unit:'µIU/mL', price:260, ref:{M:[2.6,24.9], F:[2.6,24.9], C:[2.0,20.0]}},
-    {code:'HOMAIR', name:'HOMA-IR (Insulin Resistance)', dept:'Immunology & Hormones', subGroup:'GLYCEMIC & INSULIN RESISTANCE', method:'Calculated ((FBS × Insulin) / 405)', panel:'IR', type:'numeric', unit:'index', price:300, ref:{M:[0.5,2.5], F:[0.5,2.5], C:[0.5,2.5]}, normalText:'< 2.5 (Normal Sensitivity)', formula:'HOMAIR'},
+    {code:'HOMAIR', name:'HOMA-IR (Insulin Resistance)', formula:'HOMAIR', requires:['FBS','INS'], dept:'Immunology & Hormones', subGroup:'GLYCEMIC & INSULIN RESISTANCE', method:'Calculated ((FBS × Insulin) / 405)', panel:'IR', type:'numeric', unit:'index', price:300, ref:{M:[0.5,2.5], F:[0.5,2.5], C:[0.5,2.5]}, normalText:'< 2.5 (Normal Sensitivity)', formula:'HOMAIR'},
 
     // EXTENDED HEMATOLOGY & COAGULATION
     {code:'DDIM', name:'D-Dimer (Quantitative)', dept:'Hematology', subGroup:'COAGULATION PROFILE', method:'Quantitative Immunoturbidimetric Assay', type:'numeric', unit:'µg FEU/mL', price:360, ref:{M:[0.0,0.5], F:[0.0,0.5], C:[0.0,0.5]}, normalText:'< 0.50', crit:[-1, 5.0]},
@@ -3519,7 +3536,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     {code:'CORT', name:'Serum Cortisol (8 AM)', dept:'Immunology & Hormones', subGroup:'ADRENAL & PITUITARY HORMONES', method:'Automated Electrochemiluminescence (ECLIA)', type:'numeric', unit:'µg/dL', price:250, ref:{M:[6.2,19.4], F:[6.2,19.4], C:[6.2,19.4]}},
     {code:'PSA', name:'Total PSA', dept:'Immunology & Hormones', subGroup:'PREGNANCY & TUMOR MARKERS', method:'Automated Electrochemiluminescence (ECLIA)', panel:'PSA_P', type:'numeric', unit:'ng/mL', price:220, ref:{M:[0,4.0], F:[0,0.1], C:[0,0.1]}},
     {code:'FPSA', name:'Free PSA', dept:'Immunology & Hormones', subGroup:'PREGNANCY & TUMOR MARKERS', method:'Automated Electrochemiluminescence (ECLIA)', panel:'PSA_P', type:'numeric', unit:'ng/mL', price:240, ref:{M:[0,1.0], F:[0,0.1], C:[0,0.1]}},
-    {code:'FPSAR', name:'Free / Total PSA Ratio (Calc)', dept:'Immunology & Hormones', subGroup:'PREGNANCY & TUMOR MARKERS', method:'Calculated (Free PSA / Total PSA × 100)', panel:'PSA_P', type:'numeric', unit:'%', price:0, ref:{M:[25,100], F:[25,100], C:[25,100]}, normalText:'> 25% (Low Risk)', formula:'FPSAR'},
+    {code:'FPSAR', name:'Free / Total PSA Ratio (Calc)', formula:'FPSAR', requires:['PSA','FPSA'], dept:'Immunology & Hormones', subGroup:'PREGNANCY & TUMOR MARKERS', method:'Calculated (Free PSA / Total PSA × 100)', panel:'PSA_P', type:'numeric', unit:'%', price:0, ref:{M:[25,100], F:[25,100], C:[25,100]}, normalText:'> 25% (Low Risk)', formula:'FPSAR'},
 
     // EXTENDED IMMUNOLOGY, AUTOIMMUNE & VITAMINS
     {code:'RF', name:'Rheumatoid Factor (RF Quant)', dept:'Immunology & Hormones', subGroup:'IMMUNOLOGY & STREPTOCOCCAL SEROLOGY', method:'Quantitative Immunoturbidimetric Assay', type:'numeric', unit:'IU/mL', price:140, ref:{M:[0,14], F:[0,14], C:[0,14]}, normalText:'< 14.0'},
@@ -3539,8 +3556,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     {code:'OSMOL', name:'Serum Osmolality (Calc)', dept:'Clinical Chemistry', subGroup:'ELECTROLYTES & MINERALS', method:'Calculated (2×Na + FBS/18 + BUN/2.8)', type:'numeric', unit:'mOsm/kg', price:180, ref:{M:[275,295], F:[275,295], C:[275,295]}, formula:'OSMOL'},
 
     // EXTENDED LIPID RATIOS
-    {code:'LDLHDL', name:'LDL / HDL Ratio (Calc)', dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated Ratio (LDL / HDL)', panel:'LIPID', type:'numeric', unit:'ratio', price:0, ref:{M:[0,3.5], F:[0,3.0], C:[0,3.0]}, formula:'LDLHDL'},
-    {code:'TGHDL', name:'TG / HDL Ratio (Calc)', dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated Atherogenic Index (TG / HDL)', panel:'LIPID', type:'numeric', unit:'ratio', price:0, ref:{M:[0,3.0], F:[0,2.5], C:[0,2.5]}, formula:'TGHDL'},
+    {code:'LDLHDL', name:'LDL / HDL Ratio (Calc)', formula:'LDLHDL', requires:['LDL','HDL'], dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated Ratio (LDL / HDL)', panel:'LIPID', type:'numeric', unit:'ratio', price:0, ref:{M:[0,3.5], F:[0,3.0], C:[0,3.0]}, formula:'LDLHDL'},
+    {code:'TGHDL', name:'TG / HDL Ratio (Calc)', formula:'TGHDL', requires:['TG','HDL'], dept:'Clinical Chemistry', subGroup:'LIPID PROFILE', method:'Calculated Atherogenic Index (TG / HDL)', panel:'LIPID', type:'numeric', unit:'ratio', price:0, ref:{M:[0,3.0], F:[0,2.5], C:[0,2.5]}, formula:'TGHDL'},
 
     // TUMOR MARKERS & ONCOLOGY
     {code:'AFP', name:'Alpha-Fetoprotein (AFP)', dept:'Immunology & Hormones', subGroup:'PREGNANCY & TUMOR MARKERS', method:'Automated ECLIA Assay', type:'numeric', unit:'ng/mL', price:280, ref:{M:[0,7.0], F:[0,7.0], C:[0,7.0]}},
@@ -3593,7 +3610,34 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     {code:'SCULT', name:'Stool Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Enteric Aerobic Culture + AST', type:'qual', unit:'', price:250, options:['Normal Enteric Flora (No Pathogens)','Salmonella spp. isolated','Shigella spp. isolated'], normal:'Normal Enteric Flora (No Pathogens)'},
     {code:'PCULT', name:'Pus / Swab Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture + AST', type:'qual', unit:'', price:250, options:['No Growth after 48h','Staphylococcus aureus (MRSA/MSSA)','Pseudomonas aeruginosa isolated','E. coli isolated'], normal:'No Growth after 48h'},
 
-    {code:'MCULT', name:'Culture & Sensitivity (Summary)', dept:'Microbiology', subGroup:'BACTERIOLOGY', type:'qual', unit:'', price:350, options:['No Growth after 48h incubation','E. coli isolated (see Micro Lab AST)','Klebsiella pneumoniae isolated','Staphylococcus aureus isolated','Pseudomonas aeruginosa isolated'], normal:'No Growth after 48h incubation'}
+    {code:'MCULT', name:'Culture & Sensitivity (Summary)', dept:'Microbiology', subGroup:'BACTERIOLOGY', type:'qual', unit:'', price:350, options:['No Growth after 48h incubation','E. coli isolated (see Micro Lab AST)','Klebsiella pneumoniae isolated','Staphylococcus aureus isolated','Pseudomonas aeruginosa isolated'], normal:'No Growth after 48h incubation'},
+    // ADDITIONAL MICROBIOLOGY CULTURES
+    {code:'SPCULT', name:'Sputum Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture & AST', type:'qual', unit:'', price:280, options:['No Pathogenic Growth (Normal Upper Respiratory Flora)','Klebsiella pneumoniae isolated (see AST)','Pseudomonas aeruginosa isolated (see AST)','Streptococcus pneumoniae isolated (see AST)','Staphylococcus aureus isolated (see AST)','Haemophilus influenzae isolated','Candida spp. isolated'], normal:'No Pathogenic Growth (Normal Upper Respiratory Flora)'},
+    {code:'TCULT', name:'Throat Swab Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture & AST', type:'qual', unit:'', price:250, options:['Normal Throat Flora (No Group A Strep)','Streptococcus pyogenes (Group A) isolated','Staphylococcus aureus isolated','Candida albicans isolated'], normal:'Normal Throat Flora (No Group A Strep)'},
+    {code:'HVSCULT', name:'High Vaginal Swab (HVS) Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture & AST', type:'qual', unit:'', price:280, options:['No Pathogenic Growth','Candida albicans isolated','Gardnerella vaginalis isolated','Streptococcus agalactiae (GBS) isolated','E. coli isolated','Staphylococcus aureus isolated'], normal:'No Pathogenic Growth'},
+    {code:'SEMCULT', name:'Semen / Urethral Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture & AST', type:'qual', unit:'', price:280, options:['No Growth after 48h','E. coli isolated','Staphylococcus aureus isolated','Enterococcus faecalis isolated','Klebsiella pneumoniae isolated','Pseudomonas aeruginosa isolated'], normal:'No Growth after 48h'},
+    {code:'CSFCULT', name:'CSF / Body Fluid Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture & AST', type:'qual', unit:'', price:320, options:['No Growth after 48h','Streptococcus pneumoniae isolated','Neisseria meningitidis isolated','Staphylococcus aureus isolated','E. coli isolated','Klebsiella pneumoniae isolated'], normal:'No Growth after 48h'},
+    {code:'EARCULT', name:'Ear / Eye Swab Culture & Sensitivity', dept:'Microbiology', subGroup:'BACTERIOLOGY', method:'Aerobic Culture & AST', type:'qual', unit:'', price:250, options:['No Pathogenic Growth','Pseudomonas aeruginosa isolated','Staphylococcus aureus isolated','Streptococcus pneumoniae isolated','Aspergillus spp. / Fungi isolated'], normal:'No Pathogenic Growth'},
+    {code:'FUNGCULT', name:'Fungal Culture (SDA)', dept:'Microbiology', subGroup:'MYCOLOGY', method:'Sabouraud Dextrose Agar Culture', type:'qual', unit:'', price:300, options:['No Fungal Growth','Candida albicans isolated','Candida non-albicans isolated','Aspergillus spp. isolated','Dermatophytes isolated'], normal:'No Fungal Growth'},
+    // MICROBIOLOGY STAINS & DIRECT MICROSCOPY
+    {code:'ZNSTAIN', name:'Ziehl-Neelsen (ZN) Stain (Acid-Fast Bacilli / AFB)', dept:'Microbiology', subGroup:'DIRECT MICROSCOPY & STAINS', method:'Ziehl-Neelsen Acid-Fast Staining', type:'qual', unit:'', price:150, options:['No Acid-Fast Bacilli (AFB) Seen','Acid-Fast Bacilli (AFB) Seen (+)','Acid-Fast Bacilli (AFB) Seen (++)','Acid-Fast Bacilli (AFB) Seen (+++)'], normal:'No Acid-Fast Bacilli (AFB) Seen'},
+    {code:'GRAMST', name:'Gram Stain (Direct Smear)', dept:'Microbiology', subGroup:'DIRECT MICROSCOPY & STAINS', method:'Gram Differential Staining', type:'qual', unit:'', price:120, options:['No Organisms Seen','Gram-Positive Cocci in Clusters','Gram-Positive Cocci in Chains / Diplococci','Gram-Negative Bacilli (Rods)','Gram-Negative Diplococci','Mixed Bacterial Flora','Budding Yeast Cells / Pseudohyphae Seen'], normal:'No Organisms Seen'},
+    {code:'KOHMNT', name:'KOH Mount (Direct Fungal Microscopy)', dept:'Microbiology', subGroup:'DIRECT MICROSCOPY & STAINS', method:'10-20% Potassium Hydroxide Prep', type:'qual', unit:'', price:120, options:['No Fungal Elements Seen','Fungal Hyphae Seen','Budding Yeast Cells & Pseudohyphae Seen'], normal:'No Fungal Elements Seen'},
+    {code:'INDINK', name:'India Ink Stain (Cryptococcus)', dept:'Microbiology', subGroup:'DIRECT MICROSCOPY & STAINS', method:'Negative Capsule Staining', type:'qual', unit:'', price:150, options:['Negative (No Encapsulated Yeast Seen)','Positive (Encapsulated Yeast Cells Seen)'], normal:'Negative (No Encapsulated Yeast Seen)'},
+    // MOLECULAR BIOLOGY & PCR TESTS
+    {code:'PCR_HCV', name:'HCV RNA by Real-Time PCR (Quantitative)', dept:'Molecular Biology & PCR', subGroup:'VIRAL LOAD & HEPATITIS PCR', method:'Real-Time Quantitative RT-PCR', type:'qual', unit:'IU/mL', price:650, options:['Not Detected (< 15 IU/mL)','Detected (Quantified)','Detected (< 15 IU/mL)'], normal:'Not Detected (< 15 IU/mL)'},
+    {code:'PCR_HBV', name:'HBV DNA by Real-Time PCR (Quantitative)', dept:'Molecular Biology & PCR', subGroup:'VIRAL LOAD & HEPATITIS PCR', method:'Real-Time Quantitative PCR', type:'qual', unit:'IU/mL', price:650, options:['Not Detected (< 10 IU/mL)','Detected (Quantified)','Detected (< 10 IU/mL)'], normal:'Not Detected (< 10 IU/mL)'},
+    {code:'PCR_HIV', name:'HIV-1 RNA Viral Load by RT-PCR', dept:'Molecular Biology & PCR', subGroup:'VIRAL LOAD & HEPATITIS PCR', method:'Real-Time Quantitative RT-PCR', type:'qual', unit:'Copies/mL', price:950, options:['Not Detected (< 20 Copies/mL)','Detected (Quantified)'], normal:'Not Detected (< 20 Copies/mL)'},
+    {code:'PCR_CMV', name:'CMV DNA by Real-Time PCR (Quantitative)', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time Quantitative PCR', type:'qual', unit:'Copies/mL', price:750, options:['Not Detected','Detected (Quantified)'], normal:'Not Detected'},
+    {code:'PCR_EBV', name:'EBV DNA by Real-Time PCR', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time PCR', type:'qual', unit:'Copies/mL', price:750, options:['Not Detected','Detected (Quantified)'], normal:'Not Detected'},
+    {code:'PCR_HSV', name:'HSV 1 & 2 DNA by PCR', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time Multiplex PCR', type:'qual', unit:'', price:700, options:['Not Detected','HSV-1 Detected','HSV-2 Detected','HSV-1 & HSV-2 Detected'], normal:'Not Detected'},
+    {code:'PCR_MTB', name:'MTB (Tuberculosis) DNA by PCR (GeneXpert)', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Automated Real-Time PCR (GeneXpert)', type:'qual', unit:'', price:900, options:['MTB Not Detected','MTB Detected — Rifampicin Resistance NOT Detected','MTB Detected — Rifampicin Resistance DETECTED'], normal:'MTB Not Detected'},
+    {code:'PCR_HPV', name:'HPV DNA by PCR (High-Risk Genotyping)', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time Multiplex PCR', type:'qual', unit:'', price:1100, options:['Negative (No High-Risk HPV Detected)','Positive — HPV 16','Positive — HPV 18','Positive — Other High-Risk HPV'], normal:'Negative (No High-Risk HPV Detected)'},
+    {code:'PCR_CTNG', name:'Chlamydia trachomatis & N. gonorrhoeae PCR', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time Multiplex PCR', type:'qual', unit:'', price:850, options:['Not Detected','Chlamydia trachomatis Detected','Neisseria gonorrhoeae Detected','Both Detected'], normal:'Not Detected'},
+    {code:'PCR_COVID', name:'SARS-CoV-2 (COVID-19) RNA by RT-PCR', dept:'Molecular Biology & PCR', subGroup:'RESPIRATORY PCR', method:'Real-Time RT-PCR', type:'qual', unit:'', price:550, options:['Not Detected (Negative)','Detected (Positive)'], normal:'Not Detected (Negative)'},
+    {code:'PCR_HPYL', name:'Helicobacter pylori DNA by PCR (Stool)', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time PCR', type:'qual', unit:'', price:600, options:['Not Detected','Detected (Positive)'], normal:'Not Detected'},
+    {code:'PCR_JAK2', name:'JAK2 V617F Mutation by PCR', dept:'Molecular Biology & PCR', subGroup:'HEMATOLOGY & ONCOLOGY PCR', method:'Allele-Specific Real-Time PCR', type:'qual', unit:'', price:1400, options:['Not Detected (Wild Type)','Detected (Mutant Positive)'], normal:'Not Detected (Wild Type)'},
+    {code:'PCR_BCR', name:'BCR-ABL1 Quantitative RT-PCR (IS %)', dept:'Molecular Biology & PCR', subGroup:'HEMATOLOGY & ONCOLOGY PCR', method:'Real-Time Quantitative RT-PCR', type:'qual', unit:'% IS', price:1800, options:['Not Detected','Detected (Quantified)'], normal:'Not Detected'}
   ];
 
   const BUNDLES = [
@@ -3615,7 +3659,9 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     {id:'PANCR', name:'Pancreatic Enzymes', sub:'Amylase + Lipase', price:270, codes:['AMY','LIP']},
     {id:'IR', name:'Insulin Resistance', sub:'FBS, Insulin, HOMA-IR', price:300, codes:['FBS','INS','HOMAIR']},
     {id:'PSA_P', name:'Prostate Profile (PSA)', sub:'Total, Free PSA & Ratio', price:420, codes:['PSA','FPSA','FPSAR']},
-    {id:'TORCH', name:'TORCH IgG + IgM', sub:'Toxo, Rubella, CMV IgG & IgM', price:950, codes:['TOXO_G','TOXO_M','RUB_G','RUB_M','CMV_G','CMV_M']}
+    {id:'TORCH', name:'TORCH IgG + IgM', sub:'Toxo, Rubella, CMV IgG & IgM', price:950, codes:['TOXO_G','TOXO_M','RUB_G','RUB_M','CMV_G','CMV_M']},
+    {id:'ACR_P', name:'Albumin / Creatinine Ratio (ACR)', sub:'Urine Albumin + Urine Creat + ACR (mg Alb/g Creat)', price:220, codes:['MALB','UCREAT','ACR']},
+    {id:'UPCR_P', name:'Protein / Creatinine Ratio (UPCR)', sub:'Urine Protein + Urine Creat + UPCR (mg Prot/g Creat)', price:160, codes:['UPROT','UCREAT','UPCR']}
   ];
 
   const DEPT_REPORT_META = {
@@ -3650,6 +3696,14 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       secBar: 'CLINICAL PATHOLOGY EXAMINATION',
       notesTitle: 'CLINICAL PATHOLOGY NOTES',
       unitSig: 'Clinical Pathology Unit'
+    },
+    'Molecular Biology & PCR': {
+      deptTitle: 'MOLECULAR BIOLOGY & PCR DEPARTMENT',
+      sub: 'Automated Real-Time PCR Amplification & Nucleic Acid Quantification • ISO 15189',
+      specimen: 'EDTA Plasma / Swab',
+      secBar: 'MOLECULAR BIOLOGY & REAL-TIME PCR',
+      notesTitle: 'MOLECULAR BIOLOGY CLINICAL NOTES',
+      unitSig: 'Molecular Biology Unit'
     },
     'Microbiology': {
       deptTitle: 'CLINICAL MICROBIOLOGY DEPARTMENT',
@@ -3976,6 +4030,22 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     }
     seedDemoData();
     saveState();
+  
+    // Sync newly added DEFAULT_CATALOG items (Cultures, Stains, PCR, UPCR) & ACR formula metadata into saved catalog
+    if(state && Array.isArray(state.catalog)){
+      const byC = new Map(state.catalog.map(t => [t.code, t]));
+      DEFAULT_CATALOG.forEach(dt => {
+        if(!byC.has(dt.code)){
+          state.catalog.push(JSON.parse(JSON.stringify(dt)));
+        }else{
+          const ex = byC.get(dt.code);
+          if(dt.formula) ex.formula = dt.formula;
+          if(dt.requires) ex.requires = dt.requires.slice();
+          if(dt.code === 'ACR'){ ex.unit = dt.unit; ex.method = dt.method; ex.normalText = dt.normalText; }
+          if(dt.code === 'MALB' || dt.code === 'UCREAT'){ ex.name = dt.name; ex.unit = dt.unit; }
+        }
+      });
+    }
   }
 
   function saveState(){
@@ -4616,7 +4686,28 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       const egfr = 142 * Math.pow(Math.min(ratio, 1), a) * Math.pow(Math.max(ratio, 1), -1.200) * Math.pow(0.9938, ageY) * (isF ? 1.012 : 1.0);
       r.EGFR = Math.round(egfr).toString();
     }
-    if(visit.tests.includes('ACR') && num('MALB')!==null && num('UCREAT')>0) r.ACR = ((num('MALB') / num('UCREAT')) * 100).toFixed(1);
+    // Auto-ensure prerequisite component tests exist whenever a calculated ratio (ACR, UPCR, etc.) is ordered
+    const RATIO_DEPS = {
+      ACR:  ['MALB', 'UCREAT'],
+      UPCR: ['UPROT', 'UCREAT'],
+      AGR:  ['TP', 'ALB', 'GLOB'],
+      FPSAR:['PSA', 'FPSA'],
+      TSAT: ['FE', 'TIBC'],
+      HOMAIR:['FBS', 'INS']
+    };
+    Object.keys(RATIO_DEPS).forEach(rc => {
+      if(visit.tests.includes(rc)){
+        let insertAt = visit.tests.indexOf(rc);
+        RATIO_DEPS[rc].forEach(dep => {
+          if(!visit.tests.includes(dep)){
+            visit.tests.splice(insertAt, 0, dep);
+            insertAt++;
+          }
+        });
+      }
+    });
+    if(visit.tests.includes('ACR') && num('MALB')!==null && num('UCREAT')>0) r.ACR = ((num('MALB') * 100) / num('UCREAT')).toFixed(1);
+    if(visit.tests.includes('UPCR') && num('UPROT')!==null && num('UCREAT')>0) r.UPCR = ((num('UPROT') / num('UCREAT')) * 1000).toFixed(1);
     // Electrolytes, Iron, Insulin Resistance, Prostate
     if(visit.tests.includes('CACORR') && num('CA')!==null && num('ALB')!==null) r.CACORR = (num('CA') + 0.8 * (4.0 - num('ALB'))).toFixed(2);
     if(visit.tests.includes('TSAT') && num('FE')!==null && num('TIBC')>0) r.TSAT = ((num('FE')/num('TIBC'))*100).toFixed(1);
@@ -4720,10 +4811,14 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
 
                   let inputControl = '';
                   if(t.type==='qual' && t.options){
-                    inputControl = `<select class="res-input" data-res-code="${t.code}" style="max-width:220px">
-                      <option value="">-- Select --</option>
-                      ${t.options.map(o=>`<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}
-                    </select>`;
+                    const numExtra = (visit.results && visit.results[t.code + '__num']) ? visit.results[t.code + '__num'] : '';
+                    inputControl = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                      <select class="res-input" data-res-code="${t.code}" style="max-width:210px">
+                        <option value="">-- Select --</option>
+                        ${t.options.map(o=>`<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}
+                      </select>
+                      <input type="text" class="res-input res-num-extra" data-res-num="${t.code}" value="${esc(numExtra)}" placeholder="الرقم / التتر (اختياري)" title="أدخل القيمة الرقمية أو التتر إن وجد (مثل 1/160 أو 2.45)" style="width:128px;font-size:12px">
+                    </div>`;
                   }else{
                     inputControl = `<input type="${t.type==='numeric'?'number':'text'}" step="any" class="res-input ${inpCls}" data-res-code="${t.code}" value="${esc(val)}" placeholder="Enter...">`;
                   }
@@ -5201,10 +5296,13 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             lastGrp = grp;
           }
           const rawVal = visit.results[t.code];
-          const hasVal = rawVal !== undefined && rawVal !== '';
+          const rawNumExtra = (t.type === 'qual' && visit.results[t.code + '__num']) ? String(visit.results[t.code + '__num']).trim() : '';
+          const hasVal = (rawVal !== undefined && rawVal !== '') || rawNumExtra !== '';
           const fl = evalFlag(rawVal, t, patient, visit);
 
-          let resDisplay = hasVal ? esc(rawVal) : 'Pending';
+          let resDisplay = hasVal
+            ? (rawVal && rawNumExtra ? `${esc(rawVal)} (${esc(rawNumExtra)})` : esc(rawVal || rawNumExtra))
+            : 'Pending';
           let unitDisplay = esc(spec.unit || '');
           let refDisplay = esc(spec.refText);
           let flagHTML = `<span class="a4-flag-norm">Normal</span>`;
@@ -6678,6 +6776,16 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       if(visit){
         if(!visit.deptNotes) visit.deptNotes = {};
         visit.deptNotes[noteTa.dataset.deptNote] = noteTa.value;
+        saveState();
+      }
+      return;
+    }
+    const numInp = e.target.closest('[data-res-num]');
+    if(numInp){
+      const visit = state.visits.find(v=>v.id===ui.benchVisitId);
+      if(visit){
+        visit.results[numInp.dataset.resNum + '__num'] = numInp.value.trim();
+        if(visit.status==='pending' && numInp.value.trim()) visit.status='review';
         saveState();
       }
       return;
@@ -8445,9 +8553,11 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       if(hName) hName.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab — Blockchain Medical Lab' : 'Lab to Lab — Elrahma Lab';
       if(hSub)  hSub.textContent  = l2lPartner === 'blockchain'
         ? 'إدخال سريع بالـ Enter · استيراد ريكوست PDF/صورة · تقارير A4 مخصصة ومطالبات مالية تلقائية'
-        : 'وحدة معمل الرحمة (PRICE 2026) — جاهزة للتفعيل في المرحلة القادمة';
+        : 'مربوط تلقائياً بجميع الزيارات المسجلة باسم معمل الرحمة في برنامج المعمل — متابعة النتائج والمطالبات';
       if(l2lPartner === 'blockchain'){
         bcRenderAll();
+      }else if(l2lPartner === 'elrahma'){
+        if(typeof rhRenderVisits === 'function') rhRenderVisits();
       }
     }
 
@@ -10501,6 +10611,159 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         bcPushToFirebase(false);
       }else if(e.target.closest('#bcBtnPullNow')){
         bcPullFromFirebase();
+      }
+    });
+
+
+    // Excel-like Enter / Shift+Enter navigation inside Main LIS Result Entry Bench
+    document.addEventListener('keydown', e => {
+      if(e.key !== 'Enter') return;
+      const bench = document.getElementById('view-bench');
+      if(!bench || !bench.contains(e.target)) return;
+      const cur = e.target.closest('.res-input');
+      if(!cur) return;
+      e.preventDefault();
+      const all = Array.from(bench.querySelectorAll('.res-input')).filter(el => !el.disabled && !el.readOnly && el.offsetParent !== null);
+      const idx = all.indexOf(cur);
+      if(idx === -1) return;
+      const next = all[e.shiftKey ? idx - 1 : idx + 1];
+      if(next){
+        next.focus();
+        if(typeof next.select === 'function') next.select();
+      }
+    });
+
+    /* ==================== ELRAHMA LAB-TO-LAB LIVE LINK ==================== */
+    function isElrahmaVisit(v){
+      if(!v) return false;
+      const partners = (state && Array.isArray(state.partners)) ? state.partners : [];
+      const pObj = v.partnerId ? partners.find(p => p.id === v.partnerId) : null;
+      const pName = (pObj && pObj.name) || v.partnerName || '';
+      const pat = v.patientId ? getPatient(v.patientId) : null;
+      const patName = (pat && pat.name) || '';
+      const blob = `${pName} ${v.refDoc || ''} ${v.notes || ''} ${v.partnerId || ''} ${patName}`;
+      return /رحم|rahma/i.test(blob);
+    }
+
+    function getElrahmaVisitsFiltered(){
+      const q = (document.getElementById('rhSearch')?.value || '').trim().toLowerCase();
+      const mo = (document.getElementById('rhMonth')?.value || '').trim();
+      const st = (document.getElementById('rhStatus')?.value || 'all');
+      const map = getCatalogMap();
+      return (state && Array.isArray(state.visits) ? state.visits : [])
+        .filter(isElrahmaVisit)
+        .filter(v => {
+          if(mo && !(v.date || v.createdAt || '').slice(0, 7).startsWith(mo)) return false;
+          const isDone = (v.status === 'verified' || v.status === 'completed' || v.status === 'printed');
+          if(st === 'completed' && !isDone) return false;
+          if(st === 'pending' && isDone) return false;
+          if(!q) return true;
+          const pat = getPatient(v.patientId);
+          const testsStr = (v.tests || []).map(c => (map[c] && map[c].name) || c).join(' ').toLowerCase();
+          return (pat && (pat.name || '').toLowerCase().includes(q))
+            || (v.id || '').toLowerCase().includes(q)
+            || testsStr.includes(q);
+        })
+        .sort((a, b) => String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')));
+    }
+
+    function rhRenderVisits(){
+      const wrap = document.getElementById('rhVisitsWrap');
+      const kpiRow = document.getElementById('rhKpiRow');
+      if(!wrap) return;
+      const list = getElrahmaVisitsFiltered();
+      const map = getCatalogMap();
+      let doneCnt = 0, pendCnt = 0, totalAmt = 0;
+      list.forEach(v => {
+        const isDone = (v.status === 'verified' || v.status === 'completed' || v.status === 'printed');
+        if(isDone) doneCnt++; else pendCnt++;
+        totalAmt += Number(v.netTotal ?? v.total ?? 0);
+      });
+      if(kpiRow){
+        kpiRow.innerHTML =
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">إجمالي حالات الرحمة</div><div style="font-size:22px;font-weight:900;color:#2dd4bf">${list.length}</div></div>` +
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">حالات مكتملة</div><div style="font-size:22px;font-weight:900;color:#4ade80">${doneCnt}</div></div>` +
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">قيد الانتظار</div><div style="font-size:22px;font-weight:900;color:#fbbf24">${pendCnt}</div></div>` +
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">إجمالي المطالبة (ج.م)</div><div style="font-size:22px;font-weight:900;color:#f8fafc">${totalAmt.toLocaleString('en-US')}</div></div>`;
+      }
+      if(!list.length){
+        wrap.innerHTML = '<div style="text-align:center;padding:28px;color:#94a3b8;border:1px dashed #334155;border-radius:12px">لا توجد زيارات مسجلة باسم «معمل الرحمة» تطابق البحث حالياً.<br><small>عند تسجيل زيارة جديدة واختيار شريك معمل الرحمة ستظهر هنا تلقائياً.</small></div>';
+        return;
+      }
+      wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead><tr style="background:#0f172a;color:#94a3b8">
+          <th style="padding:9px;text-align:right;border-bottom:1px solid #1e293b">التاريخ</th>
+          <th style="padding:9px;text-align:right;border-bottom:1px solid #1e293b">المريض</th>
+          <th style="padding:9px;text-align:right;border-bottom:1px solid #1e293b">التحاليل</th>
+          <th style="padding:9px;text-align:center;border-bottom:1px solid #1e293b">الحالة</th>
+          <th style="padding:9px;text-align:center;border-bottom:1px solid #1e293b">القيمة (ج.م)</th>
+          <th style="padding:9px;text-align:center;border-bottom:1px solid #1e293b">إجراءات</th>
+        </tr></thead>
+        <tbody>${list.map(v => {
+          const pat = getPatient(v.patientId);
+          const dStr = (v.date || (v.createdAt || '').slice(0, 10));
+          const tests = (v.tests || []).map(c => (map[c] && map[c].name) || c).join('، ');
+          const isDone = (v.status === 'verified' || v.status === 'completed' || v.status === 'printed');
+          const amt = Number(v.netTotal ?? v.total ?? 0);
+          return `<tr style="border-bottom:1px solid #1e293b">
+            <td style="padding:9px;color:#cbd5e1;white-space:nowrap">${bcEsc(dStr)}</td>
+            <td style="padding:9px;font-weight:800;color:#f8fafc">${bcEsc(pat ? pat.name : v.patientId)}<div style="font-size:11px;color:#64748b">${bcEsc(v.id)}</div></td>
+            <td style="padding:9px;color:#cbd5e1;max-width:300px">${bcEsc(tests)}</td>
+            <td style="padding:9px;text-align:center"><span style="padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;background:${isDone?'rgba(34,197,94,.16)':'rgba(251,191,36,.16)'};color:${isDone?'#4ade80':'#fbbf24'}">${isDone?'✅ مكتملة':'⏳ قيد الانتظار'}</span></td>
+            <td style="padding:9px;text-align:center;font-weight:800;color:#2dd4bf">${amt.toLocaleString('en-US')}</td>
+            <td style="padding:9px;text-align:center;white-space:nowrap">
+              <button type="button" class="bc-btn teal mini" data-rh-bench="${bcEsc(v.id)}">🧪 نتائج</button>
+              <button type="button" class="bc-btn sec mini" data-rh-rep="${bcEsc(v.id)}">📄 تقرير</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody></table>`;
+    }
+
+    document.getElementById('rhSearch')?.addEventListener('input', rhRenderVisits);
+    document.getElementById('rhMonth')?.addEventListener('change', rhRenderVisits);
+    document.getElementById('rhStatus')?.addEventListener('change', rhRenderVisits);
+    document.getElementById('rhBtnNewVisit')?.addEventListener('click', () => {
+      switchView('register');
+      const sel = document.getElementById('regPartnerId');
+      if(sel){
+        const opt = Array.from(sel.options).find(o => /رحم|rahma/i.test(o.textContent || o.value));
+        if(opt){ sel.value = opt.value; sel.dispatchEvent(new Event('change')); }
+      }
+    });
+    document.getElementById('rhBtnPrintClaim')?.addEventListener('click', () => {
+      const list = getElrahmaVisitsFiltered();
+      if(!list.length){ if(typeof toast === 'function') toast('لا توجد حالات للرحمة للطباعة', 'warn'); return; }
+      const map = getCatalogMap();
+      const totalAmt = list.reduce((a, v) => a + Number(v.netTotal ?? v.total ?? 0), 0);
+      const mo = document.getElementById('rhMonth')?.value || new Date().toISOString().slice(0, 7);
+      const rowsHtml = list.map((v, i) => {
+        const pat = getPatient(v.patientId);
+        const tests = (v.tests || []).map(c => (map[c] && map[c].name) || c).join(' | ');
+        const amt = Number(v.netTotal ?? v.total ?? 0);
+        return `<tr><td>${i+1}</td><td style="white-space:nowrap">${bcEsc((v.date || (v.createdAt||'').slice(0,10)))}</td><td style="font-weight:700">${bcEsc(pat ? pat.name : v.patientId)}</td><td style="text-align:left;direction:ltr;font-size:8pt">${bcEsc(tests)}</td><td style="font-weight:800">${amt.toLocaleString('en-US')}</td></tr>`;
+      }).join('');
+      const html = `<div class="claim-page">
+        <div class="cl-banner"><div class="cl-brand-wrap"><div class="cl-logo-box">م</div><div><div class="cl-brand-name">معمل مسار للتحاليل الطبية</div><div class="cl-brand-sub">AAHL Lab — Dr. Ahmed Saleh (01150045554)</div></div></div>
+        <div class="cl-ref-box"><div class="cl-ref-title">كشف مطالبة مالية — معمل الرحمة</div><div>الفترة: ${bcEsc(mo)}</div><div>عدد الحالات: ${list.length}</div></div></div>
+        <table class="cl-tbl"><thead><tr><th style="width:6%">م</th><th style="width:14%">التاريخ</th><th style="width:22%">اسم المريض</th><th>التحاليل المنفذة</th><th style="width:14%">الإجمالي (ج.م)</th></tr></thead>
+        <tbody>${rowsHtml}<tr class="cl-tot-row"><td colspan="4" style="text-align:right">إجمالي المطالبة المستحقة — ${bcEsc(arabicMoneyWords(totalAmt))}</td><td>${totalAmt.toLocaleString('en-US')}</td></tr></tbody></table>
+      </div>`;
+      bcCurrentPrintTitle = 'مطالبة مالية معمل الرحمة - ' + mo;
+      document.getElementById('bcPreviewPages').innerHTML = html;
+      document.getElementById('bcPreviewMsg').textContent = `مطالبة معمل الرحمة (${mo}) — ${list.length} حالة · الإجمالي: ${totalAmt.toLocaleString('en-US')} ج.م`;
+      document.getElementById('bcPreviewOverlay').classList.add('open');
+    });
+    document.addEventListener('click', e => {
+      const bBtn = e.target.closest('[data-rh-bench]');
+      if(bBtn){
+        ui.benchVisitId = bBtn.dataset.rhBench;
+        switchView('bench');
+        return;
+      }
+      const rBtn = e.target.closest('[data-rh-rep]');
+      if(rBtn){
+        openReportModal(rBtn.dataset.rhRep);
+        return;
       }
     });
 

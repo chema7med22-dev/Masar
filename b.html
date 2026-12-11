@@ -490,8 +490,13 @@
     return portalData;
   }
 
+  function caseHasEnteredResults(c){
+    if(!c || !c.val || !c.sel) return false;
+    return Object.keys(c.sel).some(k => c.sel[k] && c.val[k] !== undefined && String(c.val[k]).trim() !== '');
+  }
+
   function renderPortal(){
-    const totalCases = portalData.batches.reduce((a, b) => a + (b.cases ? b.cases.length : 0), 0);
+    const totalCases = portalData.batches.reduce((a, b) => a + (b.cases || []).filter(caseHasEnteredResults).length, 0);
     const totIssued = portalData.claims.reduce((a, c) => a + (Number(c.grandTotal) || 0), 0);
     const totPaid   = portalData.claims.filter(c => c.paid).reduce((a, c) => a + (Number(c.grandTotal) || 0), 0);
     const totUnpaid = totIssued - totPaid;
@@ -517,16 +522,19 @@
     const flt = document.getElementById('resFilter').value;
     const el = document.getElementById('resList');
     const batches = portalData.batches.filter(b => (b.cases || []).some(c => {
+      if(!caseHasEnteredResults(c)) return false;
       if(flt === 'flagged' && !c.flagged) return false;
       if(!q) return true;
       return (c.code||'').toLowerCase().includes(q) || (c.labRef||'').toLowerCase().includes(q) || (b.date||'').toLowerCase().includes(q) || (b.dateAr||'').toLowerCase().includes(q);
     }));
     if(!batches.length){
-      el.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8">لا توجد نتائج مطابقة حالياً.</div>';
+      el.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8">لا توجد نتائج جاهزة للعرض حالياً (تظهر الحالات فور تسجيل نتائجها).</div>';
       return;
     }
     el.innerHTML = batches.map(b => {
+      const readyCount = (b.cases || []).filter(caseHasEnteredResults).length;
       const pills = (b.cases || []).map((c, idx) => {
+        if(!caseHasEnteredResults(c)) return '';
         if(flt === 'flagged' && !c.flagged) return '';
         if(q && !((c.code||'').toLowerCase().includes(q) || (c.labRef||'').toLowerCase().includes(q) || (b.date||'').toLowerCase().includes(q) || (b.dateAr||'').toLowerCase().includes(q))) return '';
         return `<span class="case-pill ${c.flagged ? 'flagged' : ''}" data-print-one="${b.id}" data-idx="${idx}">` +
@@ -534,7 +542,7 @@
       }).join('');
       return `<div class="day-box">` +
         `<div class="day-hdr">` +
-          `<div><b>📅 كشف يوم ${esc(b.dateAr || b.date)}</b> <span style="font-size:12px;color:#94a3b8">(${(b.cases||[]).length} حالة)</span></div>` +
+          `<div><b>📅 كشف يوم ${esc(b.dateAr || b.date)}</b> <span style="font-size:12px;color:#94a3b8">(${readyCount} حالة جاهزة)</span></div>` +
           `<button type="button" class="btn teal mini" data-print-day="${b.id}">🖨️ تحميل / طباعة تقارير اليوم PDF</button>` +
         `</div>` +
         `<div class="day-body">${pills}</div>` +
