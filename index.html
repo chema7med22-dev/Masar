@@ -1998,7 +1998,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         <span class="sb-l2l-caret sb-text">▾</span>
       </button>
       <div class="sb-l2l-sub" id="l2lSubMenu">
-        <button type="button" class="sb-item" data-l2l-partner="blockchain" title="Blockchain Medical Laboratory">
+        <button type="button" class="sb-item" data-l2l-partner="blockchain" title="Blockchain Medical Laboratory (v2.6)">
           <span class="sb-text">🧬 Blockchain</span>
           <span class="sb-count" id="cntL2LBlockchain" style="background:#0e9f8e;color:#fff">0</span>
         </button>
@@ -8345,9 +8345,17 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       }catch(e){}
       bcStore = bcDefaultStore();
     }
-    function bcSave(){
+    let bcAutoSyncTimer = null;
+    function bcScheduleAutoSync(){
+      if(bcAutoSyncTimer) clearTimeout(bcAutoSyncTimer);
+      bcAutoSyncTimer = setTimeout(() => {
+        if(typeof bcPushToFirebase === 'function') bcPushToFirebase(true);
+      }, 1800);
+    }
+    function bcSave(skipSync){
       try{ localStorage.setItem(BC_STORAGE_KEY, JSON.stringify(bcStore)); }catch(e){}
       updateL2LBadges();
+      if(!skipSync) bcScheduleAutoSync();
     }
 
     function bcEsc(s){
@@ -8843,6 +8851,13 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       while((m = rowRe.exec(norm)) !== null){
         matches.push({ code: m[1], age: m[2], start: m.index, end: rowRe.lastIndex });
       }
+      // Also detect named patient lines (e.g. "29 عاشور رجب عبد العليم . 42 HCV RNA by PCR")
+      const namedRe = /(?:^|\n)\s*(\d{1,3})\s+([\u0600-\u06FF][\u0600-\u06FF\s.\-]{2,45}?)\s+(\d{1,3})(?=\s+(?:•|hbs|hcv|hiv|vdrl|west|wnv|pcr))/gi;
+      while((m = namedRe.exec(norm)) !== null){
+        const nm = m[2].replace(/^[\s.\-–—•]+|[\s.\-–—•]+$/g, '').replace(/\s+/g, ' ').trim();
+        if(nm.length >= 2) matches.push({ code: nm, age: m[3], start: m.index, end: namedRe.lastIndex });
+      }
+      matches.sort((a, b) => a.start - b.start);
 
       const cases = [];
       const seen = new Set();
@@ -8894,7 +8909,6 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       let allTextForDate = '';
       const cases = [];
       const seenCodes = new Set();
-      let globalTestsX = null;
 
       function applyTestsFromSegment(sel, seg){
         const segNoPcr = seg.replace(/hcv\s*[-–]?\s*(rna|pcr)|hcv\s+rna[^•\n]*/gi, '');
@@ -8904,6 +8918,19 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         if(/vdrl|syphilis/i.test(seg)) sel.VDRL = true;
         if(/west\s*nile|wnv/i.test(seg)) sel.WNV = true;
         if(/hcv\s*[-–]?\s*(pcr|rna)|\bpcr\b/i.test(seg)) sel.HCVPCR = true;
+      }
+
+      function fixReversedArabicIfNeeded(name){
+        // Detect visually-reversed Arabic extracted by some PDF engines (e.g., "ميلعلا دبع بجر روشاع")
+        const s = String(name || '').trim();
+        if(!/[\u0600-\u06FF]/.test(s)) return s;
+        const words = s.split(/\s+/);
+        const revHints = words.filter(w => /(?:لا|ة)$/.test(w) === false && /^ة/.test(w) || /\Sلا$/.test(w)).length;
+        const normalHints = words.filter(w => /^ال\S/.test(w) || /\Sة$/.test(w)).length;
+        if(revHints > normalHints){
+          return words.reverse().map(w => w.split('').reverse().join('')).join(' ');
+        }
+        return s;
       }
 
       for(let p = 1; p <= pdf.numPages; p++){
@@ -8916,17 +8943,18 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         const rawItems = content.items
           .filter(it => it && String(it.str || '').trim() !== '')
           .map(it => ({
-            str: String(it.str),
+            str: String(it.str).replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, ''),
             x: it.transform[4],
             yTop: pageH - it.transform[5]
-          }));
+          }))
+          .filter(it => it.str.trim() !== '');
 
-        // Group items into visual horizontal lines (within 4.5pt)
-        rawItems.sort((a, b) => (Math.abs(a.yTop - b.yTop) > 4.5 ? a.yTop - b.yTop : a.x - b.x));
+        // Group items into visual horizontal lines (within 7.0pt to keep Arabic+Latin baselines together)
+        rawItems.sort((a, b) => (Math.abs(a.yTop - b.yTop) > 7.0 ? a.yTop - b.yTop : a.x - b.x));
         const lines = [];
         rawItems.forEach(it => {
           const last = lines[lines.length - 1];
-          if(last && Math.abs(last.y - it.yTop) <= 4.5){
+          if(last && Math.abs(last.y - it.yTop) <= 7.0){
             last.items.push(it);
             last.y = (last.y * (last.items.length - 1) + it.yTop) / last.items.length;
           }else{
@@ -8939,17 +8967,11 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           allTextForDate += ln.text + '\n';
         });
 
-        // Detect table header row & approximate column boundary for Medical Tests
+        // Detect table header row
         let headerY = -1e9;
-        let testsX = globalTestsX || 315;
         for(const ln of lines){
           if(/patient\s*name/i.test(ln.text) && /age|medical\s*test/i.test(ln.text)){
             headerY = ln.y;
-            const ageIt = ln.items.find(it => /\bage\b/i.test(it.str));
-            if(ageIt){
-              testsX = ageIt.x + 32;
-              globalTestsX = testsX;
-            }
             break;
           }
         }
@@ -8967,14 +8989,13 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             const am = after.match(/\b(\d{1,3})\b/);
             pRows.push({ y: ln.y, code, age: am ? am[1] : '' });
           }else{
-            // Fallback for named patients (Arabic or English name in # | Patient Name | Age columns)
-            const leftItems = ln.items.filter(it => it.x < testsX);
-            let leftText = bcNormDigits(leftItems.map(it => it.str).join(' ')).replace(/\s+/g, ' ').trim();
-            leftText = leftText.replace(/(?:•|hbs|hcv|hiv|vdrl|west\s*nile|wnv|pcr).*$/i, '').trim();
-            const nm = leftText.match(/^(\d{1,3})\s+(.+?)\s+(\d{1,3})$/);
+            // Fallback for named patients (Arabic or English name): strip any test portion from right side directly
+            const beforeTests = norm.replace(/(?:•|\b(?:hbs|hcv|hiv|vdrl|syphilis|west\s*nile|wnv|pcr)\b).*$/i, '').trim();
+            const nm = beforeTests.match(/^(\d{1,3})\s+(.+?)\s+(\d{1,3})$/);
             if(nm){
-              const rawName = nm[2].replace(/^[\s.\-–—•]+|[\s.\-–—•]+$/g, '').replace(/\s+/g, ' ').trim();
-              if(rawName.length >= 2 && /[\u0600-\u06FFa-zA-Z]{2,}/.test(rawName) && !/patient|medical|blockchain|date/i.test(rawName)){
+              let rawName = nm[2].replace(/^[\s.\-–—•]+|[\s.\-–—•]+$/g, '').replace(/\s+/g, ' ').trim();
+              rawName = fixReversedArabicIfNeeded(rawName);
+              if(rawName.length >= 2 && /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFFa-zA-Z]{2,}/.test(rawName) && !/patient|medical|blockchain|date/i.test(rawName)){
                 pRows.push({ y: ln.y, code: rawName, age: nm[3] });
               }
             }
@@ -8984,12 +9005,12 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           }
         });
 
-        // Cluster consecutive test lines inside the same table cell (vertical gap <= 24pt)
+        // Cluster consecutive test lines inside the same table cell (vertical gap <= 22pt)
         testLines.sort((a, b) => a.y - b.y);
         let blocks = [];
         testLines.forEach(tl => {
           const prev = blocks[blocks.length - 1];
-          if(prev && (tl.y - prev.yMax) <= 24){
+          if(prev && (tl.y - prev.yMax) <= 22){
             prev.yMax = tl.y;
             prev.lines.push(tl);
           }else{
@@ -10346,9 +10367,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
 
     /* ---------- Blockchain Isolated Firebase Cloud Sync (Push & Pull) ---------- */
     function bcGetFirestoreDocUrl(){
-      const proj = (state && state.settings && state.settings.fbProject && state.settings.fbProject !== 'culture-manager-lab' ? state.settings.fbProject : 'aahl-lab').trim();
-      const ns = (state && state.settings && state.settings.fbNamespace ? state.settings.fbNamespace : 'lis_labs/aahl-lab-v1').trim();
-      return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/${ns}/lab_to_lab/blockchain`;
+      return 'https://firestore.googleapis.com/v1/projects/aahl-lab/databases/(default)/documents/lis_labs/aahl-lab-v1/lab_to_lab/blockchain';
     }
 
     function bcComputePortalUrl(){
@@ -10370,11 +10389,40 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
 
       // STRICT PRIVACY: Only publish batches (results), claims (with paid status), and portalPin.
       // NEVER publish internal lab economics (400 EGP cost / 400 EGP net profit)!
+      // Merge active working grid (draft) with archived batches so edits & new cases appear immediately on portal
+      const mergedBatches = JSON.parse(JSON.stringify(bcStore.batches || []));
+      const draftCases = (bcStore.draft && Array.isArray(bcStore.draft.cases) ? bcStore.draft.cases : [])
+        .filter(c => c && String(c.code || '').trim() !== '');
+      if(draftCases.length){
+        const dInfo = bcParseDateParts((bcStore.draft && bcStore.draft.date) || '');
+        const existingIdx = mergedBatches.findIndex(b => (b.dateKey || bcParseDateParts(b.date).dateKey) === dInfo.dateKey);
+        if(existingIdx >= 0){
+          const target = mergedBatches[existingIdx];
+          const byCode = new Map((target.cases || []).map(c => [String(c.code || '').trim(), c]));
+          draftCases.forEach(dc => {
+            byCode.set(String(dc.code || '').trim(), JSON.parse(JSON.stringify(dc)));
+          });
+          target.cases = Array.from(byCode.values());
+          target.updatedAt = new Date().toISOString();
+        }else{
+          mergedBatches.unshift({
+            id: 'bc_live_' + dInfo.dateKey,
+            dateKey: dInfo.dateKey,
+            date: dInfo.dateEn || (bcStore.draft && bcStore.draft.date) || dInfo.dateKey,
+            dateAr: dInfo.dateAr,
+            dateEn: dInfo.dateEn,
+            startRef: Number(bcStore.draft && bcStore.draft.startRef) || 1,
+            createdAt: new Date().toISOString(),
+            cases: JSON.parse(JSON.stringify(draftCases))
+          });
+        }
+      }
+
       const publicPayload = {
         updatedAt: new Date().toISOString(),
         partner: 'Blockchain Medical Laboratory',
         portalPin: String(bcStore.portalPin || '2026').trim(),
-        batches: bcStore.batches || [],
+        batches: mergedBatches,
         claims: bcStore.claims || []
       };
 
@@ -10417,7 +10465,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         if(Array.isArray(parsed.batches)) bcStore.batches = parsed.batches;
         if(Array.isArray(parsed.claims))  bcStore.claims  = parsed.claims;
         if(parsed.portalPin) bcStore.portalPin = parsed.portalPin;
-        bcSave();
+        bcSave(true);
         bcRenderAll();
         bcUpdateProgressAndHero();
         if(statusEl) statusEl.innerHTML = `<span style="color:#4ade80">✅ تم استرجاع ${bcStore.batches.length} يوم و${bcStore.claims.length} مطالبة من السحابة بنجاح.</span>`;

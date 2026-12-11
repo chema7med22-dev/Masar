@@ -474,7 +474,7 @@
   }
 
   async function fetchCloudData(){
-    const res = await fetch(FIREBASE_DOC_URL + '?t=' + Date.now());
+    const res = await fetch(FIREBASE_DOC_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if(!res.ok) throw new Error('HTTP ' + res.status);
     const doc = await res.json();
     const raw = doc && doc.fields && doc.fields.dataJson && doc.fields.dataJson.stringValue;
@@ -783,6 +783,14 @@
     setTimeout(() => window.print(), 60);
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') document.getElementById('previewOverlay').classList.remove('open'); });
+  // Auto-refresh portal silently every 45s and when switching back to tab
+  async function silentRefreshPortal(){
+    const appEl = document.getElementById('portalApp');
+    if(!appEl || appEl.style.display === 'none') return;
+    try{ await fetchCloudData(); renderPortal(); }catch(e){}
+  }
+  setInterval(silentRefreshPortal, 45000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) silentRefreshPortal(); });
 })();
 </script>
 </body>
