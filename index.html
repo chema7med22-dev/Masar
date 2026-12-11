@@ -2107,9 +2107,9 @@ body.aahl-locked #aahlAuthGate{display:flex}
           <span class="sb-text">🧬 Blockchain</span>
           <span class="sb-count" id="cntL2LBlockchain" style="background:#0e9f8e;color:#fff">0</span>
         </button>
-        <button type="button" class="sb-item" data-l2l-partner="elrahma" title="Elrahma Lab">
-          <span class="sb-text">🏥 Elrahma</span>
-          <span class="sb-count" id="cntL2LElrahma" style="background:#64748b;color:#fff">Soon</span>
+        <button type="button" class="sb-item" data-l2l-partner="elrahma" title="الرحمة">
+          <span class="sb-text">🏥 الرحمة</span>
+          <span class="sb-count" id="cntL2LElrahma" style="background:#0e9f8e;color:#fff">0</span>
         </button>
       </div>
 
@@ -2504,7 +2504,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
           <div class="card-hdr">
             <div>
               <div class="card-title">🏥 Lab-to-Lab Monthly Revenue &amp; Partner Statement</div>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px">Track monthly income, settled payments, and balances from partner labs (e.g. معمل الرحمة)</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">Track monthly income, settled payments, and balances from partner labs (e.g. الرحمة)</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" class="no-print">
               <input type="month" id="finL2LMonth" style="width:155px">
@@ -2604,7 +2604,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
               </div>
               <div class="l2l-hero-partners">
                 <button type="button" class="l2l-ptab active" data-l2l-switch="blockchain">🧬 Blockchain Lab</button>
-                <button type="button" class="l2l-ptab" data-l2l-switch="elrahma">🏥 Elrahma Lab</button>
+                <button type="button" class="l2l-ptab" data-l2l-switch="elrahma">🏥 الرحمة</button>
                 <button type="button" class="bc-btn teal mini" id="bcBtnCloudPush" title="نشر النتائج والمطالبات وحالة السداد لبوابة Blockchain">☁️ مزامنة البوابة</button>
                 <button type="button" class="bc-btn sec mini" id="bcBtnPortalModal" title="إعدادات لينك بوابة بلوكتشين المختصر وكلمة المرور">🔗 بوابة بلوكتشين</button>
               </div>
@@ -2847,12 +2847,15 @@ body.aahl-locked #aahlAuthGate{display:flex}
             <div class="bc-card" style="margin-bottom:14px">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
                 <div>
-                  <h3 style="margin:0;color:#f8fafc">🏥 حالات معمل الرحمة — Elrahma Lab (مربوطة تلقائياً بزيارات المعمل)</h3>
-                  <div style="font-size:12px;color:#94a3b8;margin-top:3px">أي زيارة مسجلة باسم شريك «الرحمة / Elrahma» في برنامج المعمل تظهر هنا تلقائياً لمتابعة النتائج والطباعة والمطالبة.</div>
+                  <h3 style="margin:0;color:#f8fafc">🏥 حالات الرحمة — Lab to Lab (PRICE 2026)</h3>
+                  <div style="font-size:12px;color:#94a3b8;margin-top:3px">أي زيارة مسجلة باسم شريك «الرحمة» في برنامج المعمل تظهر هنا تلقائياً لمتابعة النتائج ومزامنتها مع بوابة الرحمة وإصدار المطالبات.</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <button type="button" class="bc-btn teal" id="rhBtnNewVisit">➕ تسجيل زيارة جديدة للرحمة</button>
-                  <button type="button" class="bc-btn sec" id="rhBtnPrintClaim">🧾 طباعة كشف ومطالبة الرحمة</button>
+                  <button type="button" class="bc-btn teal" id="rhBtnNewVisit">➕ زيارة جديدة للرحمة</button>
+                  <button type="button" class="bc-btn" id="rhBtnPortalModal" style="background:linear-gradient(135deg,#0f2342,#1e3a5f);border:1px solid #d4af37;color:#f3d778">🔗 بوابة الرحمة</button>
+                  <button type="button" class="bc-btn sec" id="rhBtnSyncNow">☁️ مزامنة البوابة</button>
+                  <button type="button" class="bc-btn sec" id="rhBtnPriceModal">💲 أسعار الرحمة (PRICE 2026)</button>
+                  <button type="button" class="bc-btn sec" id="rhBtnPrintClaim">🧾 طباعة مطالبة الرحمة</button>
                 </div>
               </div>
               <div id="rhKpiRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
@@ -3401,6 +3404,61 @@ body.aahl-locked #aahlAuthGate{display:flex}
 <div class="toast-wrap" id="toastWrap"></div>
 
 
+<!-- Elrahma Portal & Cloud Sync Modal -->
+<div id="rhPortalModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#0f172a;color:#e2e8f0;border:1px solid #d4af37;border-radius:16px;max-width:560px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.65);direction:rtl;text-align:right">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #1e293b;padding-bottom:10px">
+      <h3 style="margin:0;color:#f3d778;font-size:16px">🔗 بوابة الرحمة المستقلة (r.html)</h3>
+      <button type="button" class="bc-btn danger mini" id="rhPortalClose">✕ إغلاق</button>
+    </div>
+    <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:14px">
+      رابط خاص ومستقل تماماً لشريك <b>الرحمة</b> لعرض وطباعة نتائج حالاته <b>الجاهزة فقط</b>. لا يمكن للبوابة رؤية الحالات التي لم تُكتب نتائجها بعد أو بيانات أي معمل آخر أو المطالبات المالية.
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;font-weight:700">رابط بوابة الرحمة المباشر (شارك هذا الرابط مع الرحمة):</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="rhPortalUrlInput" readonly style="flex:1;background:#070d19;color:#f3d778;border:1px solid #334155;border-radius:9px;padding:9px 11px;font-family:monospace;font-size:12.5px;direction:ltr;text-align:left">
+        <button type="button" class="bc-btn teal" id="rhCopyPortalUrl">📋 نسخ</button>
+        <a id="rhOpenPortalUrl" href="r.html" target="_blank" class="bc-btn sec" style="text-decoration:none">↗ فتح</a>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div>
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;font-weight:700">الرقم السري لبوابة الرحمة (PIN):</label>
+        <input type="text" id="rhPortalPinInput" value="2027" placeholder="2027" style="width:100%;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:9px 11px;font-family:monospace;font-size:14px;text-align:center;letter-spacing:2px">
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;font-weight:700">حالة المزامنة السحابية:</label>
+        <div id="rhSyncStatusBox" style="background:#070d19;border:1px solid #1e293b;border-radius:9px;padding:9px 11px;font-size:12px;color:#2dd4bf">جاهز للمزامنة</div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:#94a3b8;background:#070d19;border:1px solid #1e293b;border-radius:9px;padding:9px 12px;margin-bottom:14px;direction:ltr;text-align:left">
+      Firebase Isolated Path: <code style="color:#f3d778">lis_labs/aahl-lab-v1/lab_to_lab/elrahma</code>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="bc-btn teal" id="rhSaveAndPushBtn">☁️ حفظ الـ PIN ومزامنة النتائج الجاهزة الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- Elrahma PRICE 2026 Price List Editor Modal -->
+<div id="rhPriceModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:760px;width:100%;max-height:86vh;display:flex;flex-direction:column;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.65);direction:rtl;text-align:right">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:10px">
+      <div>
+        <h3 style="margin:0;color:#2dd4bf;font-size:16px">💲 قائمة أسعار الرحمة — PRICE 2026</h3>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:2px">تُطبّق هذه الأسعار تلقائياً عند تسجيل أي زيارة جديدة باسم شريك «الرحمة»</div>
+      </div>
+      <button type="button" class="bc-btn danger mini" id="rhPriceClose">✕ إغلاق</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="text" id="rhPriceSearch" placeholder="🔎 ابحث باسم التحليل أو الكود أو الباقة..." style="flex:1;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px">
+      <button type="button" class="bc-btn teal" id="rhPriceSaveBtn">💾 حفظ التعديلات</button>
+    </div>
+    <div id="rhPriceListBody" style="overflow-y:auto;flex:1;border:1px solid #1e293b;border-radius:10px;background:#070d19"></div>
+  </div>
+</div>
+
 <!-- Blockchain Portal & Cloud Sync Modal -->
 <div id="bcPortalModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
   <div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:560px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6);direction:rtl;text-align:right">
@@ -3853,7 +3911,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
 
   /* ==================== STATE ==================== */
   const DEFAULT_PARTNERS = [
-    {"id": "AL_RAHMA", "name": "معمل الرحمة (Al-Rahma Lab)", "priceListName": "PRICE 2026", "phone": "", "prices": {"HB": 0, "RBC": 0, "HCT": 0, "MCV": 0, "MCH": 0, "MCHC": 0, "RDW": 0, "PLT": 0, "MPV": 0, "WBC": 0, "NEUT": 0, "LYMPH": 0, "MONO": 0, "EOS": 0, "BASO": 0, "NRBC": 0, "ESR1": 30, "ABO": 35, "ALT": 20, "AST": 20, "ALP": 20, "TBIL": 20, "DBIL": 20, "IBIL": 0, "TP": 25, "ALB": 20, "AGR": 0, "UREA": 20, "CREAT": 20, "URIC": 20, "FBS": 20, "PPBS": 20, "HBA1C": 40, "CHOL": 20, "TG": 20, "HDL": 35, "LDL": 35, "VLDL": 20, "ASOT": 50, "CRP": 55, "TSH": 40, "FT3": 40, "FT4": 40, "FSH": 50, "LH": 50, "E2": 80, "VITD": 240, "HBSAG": 70, "HCV": 70, "URINE": 20, "STOOL": 25, "PT": 35, "PTCON": 0, "INR": 0, "PTT": 35, "FE": 30, "TIBC": 80, "TSAT": 0, "FERR": 65, "NA": 25, "K": 25, "CA": 20, "CAION": 35, "MG": 30, "TROP": 240, "CKMB": 70, "SEMEN": 60, "GGT": 20, "LDH": 20, "AMY": 45, "LIP": 45, "GLOB": 0, "DERITIS": 0, "BUN": 0, "BUNCR": 0, "EGFR": 70, "MALB": 70, "UCREAT": 20, "ACR": 80, "CACORR": 0, "PHOS": 20, "NONHDL": 0, "CHOLHDL": 0, "INS": 110, "HOMAIR": 130, "DDIM": 130, "ESR2": 30, "RETIC": 50, "PRL": 50, "TEST": 75, "PROG": 50, "BHCG": 120, "AMH": 330, "CORT": 110, "PSA": 100, "FPSA": 100, "FPSAR": 0, "RF": 50, "B12": 200, "ANA": 170, "HPYL": 100, "HIV": 120, "MENTZ": 0, "FIBR": 110, "CL": 35, "HCO3": 100, "AGAP": 270, "OSMOL": 90, "LDLHDL": 0, "TGHDL": 0, "AFP": 100, "CEA": 90, "CA125": 115, "CA153": 115, "CA199": 115, "ATPO": 260, "ATG": 280, "PTH": 350, "DHEAS": 220, "SHBG": 590, "FAI": 270, "FOL": 350, "ZN": 110, "PCT": 600, "ACCP": 240, "CKTOT": 40, "CU": 90, "FTEST": 90, "GH": 120, "OHP17": 250, "CPEP": 120, "C3": 80, "C4": 80, "TOXO_G": 80, "TOXO_M": 80, "RUB_G": 95, "RUB_M": 95, "CMV_G": 90, "CMV_M": 90, "BRUC_G": 220, "BRUC_M": 220, "WIDAL": 60, "G6PD": 120, "MALARIA": 70, "LUPUS": 150, "PROTC": 350, "PROTS": 350, "ATIII": 250, "OCCULT": 50, "UCULT": 100, "BCULT": 220, "SCULT": 120, "PCULT": 130, "MCULT": 105}, "bundlePrices": {"CBC": 35, "LFT": 140, "KFT": 60, "LIPID": 120, "DIAB": 80, "THY": 120, "FERT": 180, "URINE": 20, "STOOL": 25, "COAG": 70, "IRON": 175, "ELEC": 135, "CARD": 350, "SEMEN": 60, "RENAL_ADV": 130, "PANCR": 90, "IR": 130, "PSA_P": 200, "TORCH": 450}}
+    {"id": "AL_RAHMA", "name": "الرحمة", "priceListName": "PRICE 2026", "phone": "", "prices": {"HB": 0, "RBC": 0, "HCT": 0, "MCV": 0, "MCH": 0, "MCHC": 0, "RDW": 0, "PLT": 0, "MPV": 0, "WBC": 0, "NEUT": 0, "LYMPH": 0, "MONO": 0, "EOS": 0, "BASO": 0, "NRBC": 0, "ESR1": 30, "ABO": 35, "ALT": 20, "AST": 20, "ALP": 20, "TBIL": 20, "DBIL": 20, "IBIL": 0, "TP": 25, "ALB": 20, "AGR": 0, "UREA": 20, "CREAT": 20, "URIC": 20, "FBS": 20, "PPBS": 20, "HBA1C": 40, "CHOL": 20, "TG": 20, "HDL": 35, "LDL": 35, "VLDL": 20, "ASOT": 50, "CRP": 55, "TSH": 40, "FT3": 40, "FT4": 40, "FSH": 50, "LH": 50, "E2": 80, "VITD": 240, "HBSAG": 70, "HCV": 70, "URINE": 20, "STOOL": 25, "PT": 35, "PTCON": 0, "INR": 0, "PTT": 35, "FE": 30, "TIBC": 80, "TSAT": 0, "FERR": 65, "NA": 25, "K": 25, "CA": 20, "CAION": 35, "MG": 30, "TROP": 240, "CKMB": 70, "SEMEN": 60, "GGT": 20, "LDH": 20, "AMY": 45, "LIP": 45, "GLOB": 0, "DERITIS": 0, "BUN": 0, "BUNCR": 0, "EGFR": 70, "MALB": 70, "UCREAT": 20, "ACR": 80, "CACORR": 0, "PHOS": 20, "NONHDL": 0, "CHOLHDL": 0, "INS": 110, "HOMAIR": 130, "DDIM": 130, "ESR2": 30, "RETIC": 50, "PRL": 50, "TEST": 75, "PROG": 50, "BHCG": 120, "AMH": 330, "CORT": 110, "PSA": 100, "FPSA": 100, "FPSAR": 0, "RF": 50, "B12": 200, "ANA": 170, "HPYL": 100, "HIV": 120, "MENTZ": 0, "FIBR": 110, "CL": 35, "HCO3": 100, "AGAP": 270, "OSMOL": 90, "LDLHDL": 0, "TGHDL": 0, "AFP": 100, "CEA": 90, "CA125": 115, "CA153": 115, "CA199": 115, "ATPO": 260, "ATG": 280, "PTH": 350, "DHEAS": 220, "SHBG": 590, "FAI": 270, "FOL": 350, "ZN": 110, "PCT": 600, "ACCP": 240, "CKTOT": 40, "CU": 90, "FTEST": 90, "GH": 120, "OHP17": 250, "CPEP": 120, "C3": 80, "C4": 80, "TOXO_G": 80, "TOXO_M": 80, "RUB_G": 95, "RUB_M": 95, "CMV_G": 90, "CMV_M": 90, "BRUC_G": 220, "BRUC_M": 220, "WIDAL": 60, "G6PD": 120, "MALARIA": 70, "LUPUS": 150, "PROTC": 350, "PROTS": 350, "ATIII": 250, "OCCULT": 50, "UCULT": 100, "BCULT": 220, "SCULT": 120, "PCULT": 130, "MCULT": 105, "SPCULT": 110, "TCULT": 100, "HVSCULT": 110, "SEMCULT": 110, "CSFCULT": 140, "EARCULT": 105, "FUNGCULT": 130, "ZNSTAIN": 60, "GRAMST": 50, "KOHMNT": 50, "INDINK": 60, "UPROT": 25, "UPCR": 70, "PCR_HCV": 200, "PCR_HBV": 250, "PCR_HIV": 300, "PCR_CMV": 300, "PCR_EBV": 300, "PCR_TB": 300, "PCR_HPV": 350, "PCR_COVID": 250, "PCR_HPYL": 200, "PCR_CHLAM": 280, "PCR_MTB": 320, "PCR_JAK2": 450, "PCR_BCR": 500}, "bundlePrices": {"CBC": 35, "LFT": 140, "KFT": 60, "LIPID": 120, "DIAB": 80, "THY": 120, "FERT": 180, "URINE": 20, "STOOL": 25, "COAG": 70, "IRON": 175, "ELEC": 135, "CARD": 350, "SEMEN": 60, "RENAL_ADV": 130, "PANCR": 90, "IR": 130, "PSA_P": 200, "TORCH": 450, "ACR_P": 80, "UPCR_P": 70}}
   ];
 
   let state = {
@@ -4097,6 +4155,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
   }
 
   function loadState(){
+    let loadedFromStorage = false;
     const raw = lsGet(STORAGE_KEY);
     if(raw){
       try{
@@ -4131,13 +4190,15 @@ body.aahl-locked #aahlAuthGate{display:flex}
           state.qcLogs = parsed.qcLogs || [];
           state.reagents = parsed.reagents || [];
           state.auditLog = parsed.auditLog || [];
-          return;
+          loadedFromStorage = true;
         }
       }catch(e){}
     }
-    seedDemoData();
-    saveState();
-  
+    if(!loadedFromStorage){
+      seedDemoData();
+      saveState();
+    }
+
     // Sync newly added DEFAULT_CATALOG items (Cultures, Stains, PCR, UPCR) & ACR formula metadata into saved catalog
     if(state && Array.isArray(state.catalog)){
       const byC = new Map(state.catalog.map(t => [t.code, t]));
@@ -4153,10 +4214,33 @@ body.aahl-locked #aahlAuthGate{display:flex}
         }
       });
     }
+
+    // Unify AL_RAHMA partner display name to "الرحمة" and merge missing PRICE 2026 defaults without overwriting user edits
+    if(state && Array.isArray(state.partners)){
+      const defRh = DEFAULT_PARTNERS.find(p => p.id === 'AL_RAHMA');
+      let curRh = state.partners.find(p => p.id === 'AL_RAHMA');
+      if(!curRh && defRh){
+        state.partners.unshift(JSON.parse(JSON.stringify(defRh)));
+      }else if(curRh && defRh){
+        curRh.name = 'الرحمة';
+        if(!curRh.priceListName) curRh.priceListName = 'PRICE 2026';
+        curRh.prices = Object.assign({}, defRh.prices || {}, curRh.prices || {});
+        curRh.bundlePrices = Object.assign({}, defRh.bundlePrices || {}, curRh.bundlePrices || {});
+      }
+    }
+    if(state && Array.isArray(state.visits)){
+      state.visits.forEach(v => {
+        if(v && v.partnerId === 'AL_RAHMA' && v.partnerName && /معمل الرحمة|Al-Rahma/i.test(v.partnerName)){
+          v.partnerName = 'الرحمة';
+        }
+      });
+    }
   }
 
   function saveState(){
     lsSet(STORAGE_KEY, JSON.stringify(state));
+    if(typeof updateL2LBadges === 'function') try{ updateL2LBadges(); }catch(e){}
+    if(typeof rhScheduleAutoSync === 'function') try{ rhScheduleAutoSync(); }catch(e){}
   }
 
   /* ==================== FIREBASE ISOLATED CLOUD SYNC ==================== */
@@ -8626,14 +8710,19 @@ body.aahl-locked #aahlAuthGate{display:flex}
 
     function updateL2LBadges(){
       const totalArchivedCases = bcStore.batches.reduce((acc, b) => acc + (b.cases ? b.cases.length : 0), 0);
+      const rhCases = (typeof isElrahmaVisit === 'function' && state && Array.isArray(state.visits))
+        ? state.visits.filter(isElrahmaVisit).length
+        : 0;
       const b1 = document.getElementById('cntL2LTotal');
       const b2 = document.getElementById('cntL2LBlockchain');
       const b3 = document.getElementById('bcArchBadge');
       const b4 = document.getElementById('bcClaimsBadge');
-      if(b1) b1.textContent = totalArchivedCases;
+      const b5 = document.getElementById('cntL2LElrahma');
+      if(b1) b1.textContent = totalArchivedCases + rhCases;
       if(b2) b2.textContent = totalArchivedCases;
       if(b3) b3.textContent = totalArchivedCases;
       if(b4) b4.textContent = (bcStore.claims || []).length;
+      if(b5) b5.textContent = rhCases;
     }
 
     function openL2LPartner(partner){
@@ -8653,16 +8742,16 @@ body.aahl-locked #aahlAuthGate{display:flex}
       if(bcTabs) bcTabs.style.display = (l2lPartner === 'blockchain') ? 'flex' : 'none';
       const titleEl = document.getElementById('topbarTitle');
       if(titleEl){
-        titleEl.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab → Blockchain Medical Lab' : 'Lab to Lab → Elrahma Lab';
+        titleEl.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab → Blockchain Medical Lab' : 'Lab to Lab → الرحمة';
       }
       const hIcon = document.getElementById('l2lHeroIcon');
       const hName = document.getElementById('l2lHeroName');
       const hSub  = document.getElementById('l2lHeroSub');
       if(hIcon) hIcon.textContent = l2lPartner === 'blockchain' ? '🧬' : '🏥';
-      if(hName) hName.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab — Blockchain Medical Lab' : 'Lab to Lab — Elrahma Lab';
+      if(hName) hName.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab — Blockchain Medical Lab' : 'Lab to Lab — الرحمة (PRICE 2026)';
       if(hSub)  hSub.textContent  = l2lPartner === 'blockchain'
         ? 'إدخال سريع بالـ Enter · استيراد ريكوست PDF/صورة · تقارير A4 مخصصة ومطالبات مالية تلقائية'
-        : 'مربوط تلقائياً بجميع الزيارات المسجلة باسم معمل الرحمة في برنامج المعمل — متابعة النتائج والمطالبات';
+        : 'مربوط تلقائياً بجميع الزيارات المسجلة باسم شريك «الرحمة» في برنامج المعمل — متابعة النتائج وبوابة الرحمة والأسعار والمطالبات';
       if(l2lPartner === 'blockchain'){
         bcRenderAll();
       }else if(l2lPartner === 'elrahma'){
@@ -10804,7 +10893,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
           `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">إجمالي المطالبة (ج.م)</div><div style="font-size:22px;font-weight:900;color:#f8fafc">${totalAmt.toLocaleString('en-US')}</div></div>`;
       }
       if(!list.length){
-        wrap.innerHTML = '<div style="text-align:center;padding:28px;color:#94a3b8;border:1px dashed #334155;border-radius:12px">لا توجد زيارات مسجلة باسم «معمل الرحمة» تطابق البحث حالياً.<br><small>عند تسجيل زيارة جديدة واختيار شريك معمل الرحمة ستظهر هنا تلقائياً.</small></div>';
+        wrap.innerHTML = '<div style="text-align:center;padding:28px;color:#94a3b8;border:1px dashed #334155;border-radius:12px">لا توجد زيارات مسجلة باسم «الرحمة» تطابق البحث حالياً.<br><small>عند تسجيل زيارة جديدة واختيار شريك «الرحمة» ستظهر هنا تلقائياً.</small></div>';
         return;
       }
       wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
@@ -10861,15 +10950,284 @@ body.aahl-locked #aahlAuthGate{display:flex}
       }).join('');
       const html = `<div class="claim-page">
         <div class="cl-banner"><div class="cl-brand-wrap"><div class="cl-logo-box">م</div><div><div class="cl-brand-name">معمل مسار للتحاليل الطبية</div><div class="cl-brand-sub">AAHL Lab — Dr. Ahmed Saleh (01150045554)</div></div></div>
-        <div class="cl-ref-box"><div class="cl-ref-title">كشف مطالبة مالية — معمل الرحمة</div><div>الفترة: ${bcEsc(mo)}</div><div>عدد الحالات: ${list.length}</div></div></div>
+        <div class="cl-ref-box"><div class="cl-ref-title">كشف مطالبة مالية — الرحمة</div><div>الفترة: ${bcEsc(mo)}</div><div>عدد الحالات: ${list.length}</div></div></div>
         <table class="cl-tbl"><thead><tr><th style="width:6%">م</th><th style="width:14%">التاريخ</th><th style="width:22%">اسم المريض</th><th>التحاليل المنفذة</th><th style="width:14%">الإجمالي (ج.م)</th></tr></thead>
         <tbody>${rowsHtml}<tr class="cl-tot-row"><td colspan="4" style="text-align:right">إجمالي المطالبة المستحقة — ${bcEsc(arabicMoneyWords(totalAmt))}</td><td>${totalAmt.toLocaleString('en-US')}</td></tr></tbody></table>
       </div>`;
-      bcCurrentPrintTitle = 'مطالبة مالية معمل الرحمة - ' + mo;
+      bcCurrentPrintTitle = 'مطالبة مالية الرحمة - ' + mo;
       document.getElementById('bcPreviewPages').innerHTML = html;
-      document.getElementById('bcPreviewMsg').textContent = `مطالبة معمل الرحمة (${mo}) — ${list.length} حالة · الإجمالي: ${totalAmt.toLocaleString('en-US')} ج.م`;
+      document.getElementById('bcPreviewMsg').textContent = `مطالبة الرحمة (${mo}) — ${list.length} حالة · الإجمالي: ${totalAmt.toLocaleString('en-US')} ج.م`;
       document.getElementById('bcPreviewOverlay').classList.add('open');
     });
+
+    /* ==================== ELRAHMA PORTAL CLOUD SYNC & PRICE 2026 EDITOR ==================== */
+    const RH_FIREBASE_URL = 'https://firestore.googleapis.com/v1/projects/aahl-lab/databases/(default)/documents/lis_labs/aahl-lab-v1/lab_to_lab/elrahma';
+    let rhAutoSyncTimer = null;
+
+    function getElrahmaPartner(){
+      if(!state || !Array.isArray(state.partners)) return null;
+      return state.partners.find(p => p.id === 'AL_RAHMA') || state.partners.find(p => /رحم|rahma/i.test(p.name || ''));
+    }
+
+    function getElrahmaPortalPin(){
+      return String((state && state.settings && state.settings.elrahmaPortalPin) || '2027').trim() || '2027';
+    }
+
+    function buildElrahmaPortalPayload(){
+      const map = getCatalogMap();
+      const rhVisits = (state && Array.isArray(state.visits) ? state.visits : [])
+        .filter(isElrahmaVisit)
+        .sort((a, b) => String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')));
+
+      const readyVisits = [];
+      rhVisits.forEach(v => {
+        const pat = getPatient(v.patientId) || {};
+        const resObj = v.results || {};
+        const rows = [];
+
+        (v.tests || []).forEach(code => {
+          const test = map[code];
+          if(!test) return;
+
+          if(test.type === 'structured' && Array.isArray(test.fields)){
+            const subVals = [];
+            test.fields.forEach(fld => {
+              const fKey = code + '__' + fld.key;
+              const fVal = resObj[fKey];
+              if(fVal !== undefined && fVal !== null && String(fVal).trim() !== ''){
+                subVals.push({
+                  dept: test.dept || test.name || 'General',
+                  name: `${test.name} — ${fld.label}`,
+                  result: String(fVal).trim(),
+                  unit: fld.unit || '',
+                  ref: fld.normal || '',
+                  flag: 'N'
+                });
+              }
+            });
+            subVals.forEach(r => rows.push(r));
+            return;
+          }
+
+          const rawVal = resObj[code];
+          if(rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return;
+
+          const spec = (typeof resolveTestSpec === 'function')
+            ? resolveTestSpec(test, pat, v)
+            : { name: test.name, unit: test.unit || '', refText: test.normalText || '' };
+
+          const numComp = resObj[code + '__num'];
+          const displayVal = (numComp !== undefined && numComp !== null && String(numComp).trim() !== '')
+            ? `${String(rawVal).trim()} (${String(numComp).trim()})`
+            : String(rawVal).trim();
+
+          let flag = 'N';
+          if(typeof evalFlag === 'function'){
+            const f = evalFlag(rawVal, test, pat, v);
+            if(f === 'HIGH' || f === 'CRIT') flag = 'H';
+            else if(f === 'LOW') flag = 'L';
+            else if(f === 'ABNORMAL') flag = 'A';
+          }
+          if(flag === 'N' && test.type !== 'numeric'){
+            const lowStr = String(rawVal).toLowerCase();
+            if(/positive|reactive|detected|present|موجب/i.test(lowStr) && !/non-reactive|negative|not detected|سالب/i.test(lowStr)){
+              flag = 'A';
+            }
+          }
+
+          rows.push({
+            dept: test.dept || 'Laboratory Results',
+            name: spec.name || test.name || code,
+            result: displayVal,
+            unit: spec.unit || test.unit || '',
+            ref: spec.refText || test.normalText || '',
+            flag
+          });
+        });
+
+        if(rows.length > 0){
+          readyVisits.push({
+            visitId: v.id || '',
+            patientName: pat.name || '—',
+            age: pat.age != null ? String(pat.age) : '—',
+            sex: pat.sex || '—',
+            date: (v.date || v.createdAt || '').slice(0, 10),
+            rows
+          });
+        }
+      });
+
+      return {
+        portalPin: getElrahmaPortalPin(),
+        updatedAt: new Date().toISOString(),
+        visits: readyVisits
+      };
+    }
+
+    async function rhPushToFirebase(silent, force){
+      const payload = buildElrahmaPortalPayload();
+      // Empty-overwrite guard: never overwrite cloud with 0 visits during silent background sync
+      if(!force && payload.visits.length === 0) return false;
+      const statusEl = document.getElementById('rhSyncStatusBox');
+      if(statusEl) statusEl.textContent = '⏳ جاري رفع النتائج إلى بوابة الرحمة...';
+      try{
+        const body = {
+          fields: {
+            dataJson: { stringValue: JSON.stringify(payload) },
+            portalPin: { stringValue: payload.portalPin },
+            updatedAt: { stringValue: payload.updatedAt },
+            readyCount: { integerValue: String(payload.visits.length) }
+          }
+        };
+        const res = await fetch(RH_FIREBASE_URL, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        if(statusEl) statusEl.textContent = `✅ تمت المزامنة (${payload.visits.length} حالة جاهزة)`;
+        if(!silent && typeof toast === 'function'){
+          toast(`تمت مزامنة بوابة الرحمة بنجاح (${payload.visits.length} حالة جاهزة للعرض)`);
+        }
+        return true;
+      }catch(err){
+        if(statusEl) statusEl.textContent = '⚠️ تعذر الاتصال بالسحابة: ' + (err.message || err);
+        if(!silent && typeof toast === 'function'){
+          toast('تعذر مزامنة بوابة الرحمة: ' + (err.message || err));
+        }
+        return false;
+      }
+    }
+
+    function rhScheduleAutoSync(){
+      clearTimeout(rhAutoSyncTimer);
+      rhAutoSyncTimer = setTimeout(() => {
+        const hasRh = (state && Array.isArray(state.visits)) && state.visits.some(isElrahmaVisit);
+        if(hasRh) rhPushToFirebase(true, false);
+      }, 2500);
+    }
+
+    function getElrahmaPortalUrl(){
+      try{
+        if(location.protocol === 'http:' || location.protocol === 'https:'){
+          const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+          return base + 'r.html';
+        }
+      }catch(e){}
+      return 'r.html';
+    }
+
+    document.getElementById('rhBtnPortalModal')?.addEventListener('click', () => {
+      const url = getElrahmaPortalUrl();
+      const inp = document.getElementById('rhPortalUrlInput');
+      const lnk = document.getElementById('rhOpenPortalUrl');
+      const pinInp = document.getElementById('rhPortalPinInput');
+      if(inp) inp.value = url;
+      if(lnk) lnk.href = url;
+      if(pinInp) pinInp.value = getElrahmaPortalPin();
+      const readyCnt = buildElrahmaPortalPayload().visits.length;
+      const st = document.getElementById('rhSyncStatusBox');
+      if(st) st.textContent = `📊 ${readyCnt} حالة جاهزة للمزامنة`;
+      document.getElementById('rhPortalModal').style.display = 'flex';
+    });
+
+    document.getElementById('rhPortalClose')?.addEventListener('click', () => {
+      document.getElementById('rhPortalModal').style.display = 'none';
+    });
+
+    document.getElementById('rhCopyPortalUrl')?.addEventListener('click', async () => {
+      const inp = document.getElementById('rhPortalUrlInput');
+      if(!inp) return;
+      try{ await navigator.clipboard.writeText(inp.value); }catch(e){ inp.select(); document.execCommand('copy'); }
+      if(typeof toast === 'function') toast('تم نسخ رابط بوابة الرحمة');
+    });
+
+    document.getElementById('rhSaveAndPushBtn')?.addEventListener('click', async () => {
+      const pin = (document.getElementById('rhPortalPinInput')?.value || '').trim() || '2027';
+      state.settings.elrahmaPortalPin = pin;
+      saveState();
+      await rhPushToFirebase(false, true);
+    });
+
+    document.getElementById('rhBtnSyncNow')?.addEventListener('click', async () => {
+      await rhPushToFirebase(false, true);
+    });
+
+    function renderElrahmaPriceModal(){
+      const body = document.getElementById('rhPriceListBody');
+      if(!body) return;
+      const p = getElrahmaPartner();
+      if(!p){ body.innerHTML = '<div style="padding:20px;color:#94a3b8;text-align:center">لم يتم العثور على قائمة أسعار الرحمة.</div>'; return; }
+      const q = (document.getElementById('rhPriceSearch')?.value || '').trim().toLowerCase();
+      p.prices = p.prices || {};
+      p.bundlePrices = p.bundlePrices || {};
+
+      let htmlRows = '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#0f172a;color:#94a3b8;position:sticky;top:0"><th style="padding:8px 10px;text-align:right">النوع</th><th style="padding:8px 10px;text-align:right">الاسم / الكود</th><th style="padding:8px 10px;text-align:center">سعر المعمل</th><th style="padding:8px 10px;text-align:center">سعر الرحمة (PRICE 2026)</th></tr></thead><tbody>';
+
+      if(typeof BUNDLES !== 'undefined' && Array.isArray(BUNDLES)){
+        BUNDLES.forEach(b => {
+          const text = `${b.name} ${b.id}`.toLowerCase();
+          if(q && !text.includes(q)) return;
+          const cur = (p.bundlePrices[b.id] !== undefined) ? p.bundlePrices[b.id] : (b.price || 0);
+          htmlRows += `<tr style="border-top:1px solid #1e293b">
+            <td style="padding:6px 10px"><span style="background:rgba(14,159,142,.18);color:#2dd4bf;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">باقة</span></td>
+            <td style="padding:6px 10px;color:#f8fafc;font-weight:700">${bcEsc(b.name)} <span style="color:#64748b;font-family:monospace;font-size:11px">(${bcEsc(b.id)})</span></td>
+            <td style="padding:6px 10px;text-align:center;color:#94a3b8">${b.price || 0} ج.م</td>
+            <td style="padding:6px 10px;text-align:center"><input type="number" min="0" step="1" data-rh-bprice="${bcEsc(b.id)}" value="${cur}" style="width:92px;background:#0f172a;color:#f3d778;border:1px solid #334155;border-radius:7px;padding:4px 8px;text-align:center;font-weight:800"></td>
+          </tr>`;
+        });
+      }
+
+      (state.catalog || []).forEach(t => {
+        const text = `${t.name} ${t.code} ${t.dept || ''}`.toLowerCase();
+        if(q && !text.includes(q)) return;
+        const cur = (p.prices[t.code] !== undefined) ? p.prices[t.code] : (t.price || 0);
+        htmlRows += `<tr style="border-top:1px solid #1e293b">
+          <td style="padding:6px 10px"><span style="background:rgba(148,163,184,.12);color:#cbd5e1;padding:2px 7px;border-radius:6px;font-size:11px">${bcEsc(t.dept || 'Test')}</span></td>
+          <td style="padding:6px 10px;color:#e2e8f0">${bcEsc(t.name)} <span style="color:#64748b;font-family:monospace;font-size:11px">(${bcEsc(t.code)})</span></td>
+          <td style="padding:6px 10px;text-align:center;color:#94a3b8">${t.price || 0} ج.م</td>
+          <td style="padding:6px 10px;text-align:center"><input type="number" min="0" step="1" data-rh-tprice="${bcEsc(t.code)}" value="${cur}" style="width:92px;background:#0f172a;color:#2dd4bf;border:1px solid #334155;border-radius:7px;padding:4px 8px;text-align:center;font-weight:800"></td>
+        </tr>`;
+      });
+
+      htmlRows += '</tbody></table>';
+      body.innerHTML = htmlRows;
+    }
+
+    document.getElementById('rhBtnPriceModal')?.addEventListener('click', () => {
+      const s = document.getElementById('rhPriceSearch');
+      if(s) s.value = '';
+      renderElrahmaPriceModal();
+      document.getElementById('rhPriceModal').style.display = 'flex';
+    });
+
+    document.getElementById('rhPriceClose')?.addEventListener('click', () => {
+      document.getElementById('rhPriceModal').style.display = 'none';
+    });
+
+    document.getElementById('rhPriceSearch')?.addEventListener('input', renderElrahmaPriceModal);
+
+    document.getElementById('rhPriceSaveBtn')?.addEventListener('click', () => {
+      const p = getElrahmaPartner();
+      if(!p) return;
+      p.prices = p.prices || {};
+      p.bundlePrices = p.bundlePrices || {};
+      document.querySelectorAll('#rhPriceListBody [data-rh-bprice]').forEach(inp => {
+        const v = parseFloat(inp.value);
+        if(!isNaN(v) && v >= 0) p.bundlePrices[inp.dataset.rhBprice] = v;
+      });
+      document.querySelectorAll('#rhPriceListBody [data-rh-tprice]').forEach(inp => {
+        const v = parseFloat(inp.value);
+        if(!isNaN(v) && v >= 0) p.prices[inp.dataset.rhTprice] = v;
+      });
+      saveState();
+      if(typeof toast === 'function') toast('تم حفظ تعديلات قائمة أسعار الرحمة (PRICE 2026) بنجاح');
+      document.getElementById('rhPriceModal').style.display = 'none';
+    });
+
+    // Update sidebar badges on boot so Elrahma count appears immediately
+    setTimeout(() => { try{ updateL2LBadges(); }catch(e){} }, 350);
+
     document.addEventListener('click', e => {
       const bBtn = e.target.closest('[data-rh-bench]');
       if(bBtn){
