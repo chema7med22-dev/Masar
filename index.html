@@ -2586,7 +2586,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
               <div class="bc-err" id="bcErrBox"></div>
 
               <div class="bc-card bc-grid-wrap" style="padding:10px">
-                <table class="bc-grid" id="bcGrid"></table>
+                <datalist id="bcHcvPcrOpts"><option value="Not Detected"><option value="< 15 IU/mL"><option value="Detected"></datalist><table class="bc-grid" id="bcGrid"></table>
               </div>
 
               <!-- Sticky Bottom Action Bar -->
@@ -2647,7 +2647,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
               <div class="bc-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
                   <h3 style="margin:0">💰 إصدار مطالبة مالية رسمية — معمل مسار ➔ بلوكتشين لاب</h3>
-                  <button type="button" class="bc-btn sec mini" id="bcClResetPrices">استعادة التسعير الافتراضي (WNV=800 / الباقي=0)</button>
+                  <button type="button" class="bc-btn sec mini" id="bcClResetPrices">استعادة التسعير الافتراضي (WNV=800 / HCV PCR=200 / الباقي=0)</button>
                 </div>
 
                 <div class="bc-row" style="margin-bottom:12px">
@@ -2682,6 +2682,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
                     <label class="bc-field">HCV Ab<input type="number" id="bcPriceHCV" value="0" style="width:90px"></label>
                     <label class="bc-field">HIV 1&amp;2<input type="number" id="bcPriceHIV" value="0" style="width:90px"></label>
                     <label class="bc-field">VDRL<input type="number" id="bcPriceVDRL" value="0" style="width:90px"></label>
+                    <label class="bc-field">HCV PCR<input type="number" id="bcPriceHCVPCR" value="200" style="width:95px"></label>
                   </div>
                 </div>
 
@@ -8280,7 +8281,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       {k:'HCV',  name:'HCV AB', desc:'Hepatitis C Antibody',        h:'HCV Ab'},
       {k:'HIV',  name:'HIV 1&amp;2 Ag/Ab Combo', desc:'',            h:'HIV 1&amp;2'},
       {k:'VDRL', name:'VDRL',   desc:'Syphilis',                    h:'VDRL'},
-      {k:'WNV',  name:'West Nile Virus (WNV) IgM Antibodies', desc:'', h:'West Nile IgM'}
+      {k:'WNV',  name:'West Nile Virus (WNV) IgM Antibodies', desc:'', h:'West Nile IgM'},
+      {k:'HCVPCR', name:'HCV PCR', desc:'Hepatitis C Virus RNA - RT-PCR', h:'HCV PCR'}
     ];
     const BC_VIRSET = ['HBs','HCV','HIV','VDRL'];
     const BC_RNG = 'Not Detected: &lt; 0.90<br>Equivocal: 0.90 &ndash; 1.10<br>Detected: &gt; 1.10';
@@ -8317,7 +8319,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           cases: [bcNewCase('', '', false)]
         },
         batches: [],
-        prices: { WNV: 800, HBs: 0, HCV: 0, HIV: 0, VDRL: 0 },
+        prices: { WNV: 800, HBs: 0, HCV: 0, HIV: 0, VDRL: 0, HCVPCR: 200 },
         economics: { pkgPrice: 800, caseCost: 400 },
         portalPin: '2026',
         claims: []
@@ -8333,7 +8335,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           if(parsed && parsed.draft && Array.isArray(parsed.batches)){
             bcStore = parsed;
             if(!Array.isArray(bcStore.draft.cases)) bcStore.draft.cases = [];
-            if(!bcStore.prices) bcStore.prices = { WNV: 800, HBs: 0, HCV: 0, HIV: 0, VDRL: 0 };
+            if(!bcStore.prices) bcStore.prices = { WNV: 800, HBs: 0, HCV: 0, HIV: 0, VDRL: 0, HCVPCR: 200 }; if(bcStore.prices.HCVPCR == null) bcStore.prices.HCVPCR = 200;
             if(!Array.isArray(bcStore.claims)) bcStore.claims = [];
             if(!bcStore.economics) bcStore.economics = { pkgPrice: 800, caseCost: 400 };
             if(!bcStore.portalPin) bcStore.portalPin = '2026';
@@ -8366,6 +8368,15 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     }
 
     function bcInterpret(key, raw){
+      if(key === 'HCVPCR'){
+        const s = String(raw || '').trim();
+        if(!s) return null;
+        const low = s.toLowerCase();
+        if(/^(not\s*detected|undetected|negative|neg|nil|0|<\s*15(\s*iu\/ml)?)$/i.test(low) || low.includes('not detected') || low.includes('undetected')){
+          return {label:'Not Detected', num:(low.includes('15') ? '< 15 IU/mL' : ''), color:'#16794C', kind:'neg'};
+        }
+        return {label:'Detected', num:s, color:'#C0392B', kind:'pos'};
+      }
       if(key === 'VDRL'){
         const s = String(raw || '').trim().toLowerCase();
         if(s === 'negative') return {label:'Negative', num:'', color:'#16794C', kind:'neg'};
@@ -8528,6 +8539,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           h += `<td class="t ${on ? 'on' : 'off'}"><label><input type="checkbox" data-s="${t.k}"${on ? ' checked' : ''}> مطلوب</label><br>`;
           if(t.k === 'VDRL'){
             h += `<select data-v="VDRL"${on ? '' : ' disabled'}><option value=""></option><option${v==='Negative'?' selected':''}>Negative</option><option${v==='Positive'?' selected':''}>Positive</option></select>`;
+          }else if(t.k === 'HCVPCR'){
+            h += `<input type="text" list="bcHcvPcrOpts" data-v="HCVPCR" value="${bcEsc(v)}"${on ? '' : ' disabled'} placeholder="Not Detected" style="width:102px">`;
           }else{
             h += `<input type="text" inputmode="decimal" data-v="${t.k}" value="${bcEsc(v)}"${on ? '' : ' disabled'} placeholder="0.00">`;
           }
@@ -8540,7 +8553,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
              `</td></tr>`;
       });
       if(!shown){
-        h += `<tr><td colspan="9" style="padding:20px;color:#64748b">${bcStore.draft.cases.length ? 'لا توجد حالات مطابقة للفلتر الحالي.' : 'لا توجد حالات في الجدول — ارفع ملف ريكوست PDF أو اضغط «+ حالة جديدة».'}</td></tr>`;
+        h += `<tr><td colspan="10" style="padding:20px;color:#64748b">${bcStore.draft.cases.length ? 'لا توجد حالات مطابقة للفلتر الحالي.' : 'لا توجد حالات في الجدول — ارفع ملف ريكوست PDF أو اضغط «+ حالة جديدة».'}</td></tr>`;
       }
       h += '</tbody>';
       g.innerHTML = h;
@@ -8581,7 +8594,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         if(t.k === 'WNV' && r.kind === 'neg') wnvNeg = true;
         rows += `<tr><td><b>${t.name}</b>${t.desc ? ' <span style="color:#6B7785">(' + t.desc + ')</span>' : ''}</td>` +
                 `<td class="rv"><b style="color:${r.color}">${r.label}</b>${r.num ? '&nbsp; <b class="n">' + r.num + '</b>' : ''}</td>` +
-                `<td class="rg">${t.k === 'VDRL' ? 'Negative' : BC_RNG}</td></tr>`;
+                `<td class="rg">${t.k === 'VDRL' ? 'Negative' : (t.k === 'HCVPCR' ? 'Not Detected (&lt; 15 IU/mL)' : BC_RNG)}</td></tr>`;
       });
       const paras = wnvNeg ? BC_PARAS : BC_PARAS.slice(0, 1);
       const ageStr = /^\d+$/.test(String(c.age || '').trim()) ? (String(c.age).trim() + ' Years') : bcEsc(c.age);
@@ -8818,17 +8831,18 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         if(seen.has(cur.code)) continue;
         seen.add(cur.code);
 
+        const segNoPcr = segment.replace(/hcv\s*[-–]?\s*(rna|pcr)|hcv\s+rna[^•\n]*/gi, '');
         const sel = {
-          HBs:  /hbs\s*ag/i.test(segment),
-          HCV:  /hcv/i.test(segment),
-          HIV:  /hiv/i.test(segment),
-          VDRL: /vdrl|syphilis/i.test(segment),
-          WNV:  /west\s*nile|wnv/i.test(segment)
+          HBs:    /hbs\s*ag/i.test(segment),
+          HCV:    /hcv\s*ab|hcv\s*anti|\bhcv\b/i.test(segNoPcr),
+          HIV:    /hiv/i.test(segment),
+          VDRL:   /vdrl|syphilis/i.test(segment),
+          WNV:    /west\s*nile|wnv/i.test(segment),
+          HCVPCR: /hcv\s*[-–]?\s*(pcr|rna)|\bpcr\b/i.test(segment)
         };
-        // If OCR missed test names on a line, default to WNV so row is never empty
         if(!Object.values(sel).some(Boolean)) sel.WNV = true;
 
-        const val = { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'' };
+        const val = { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'', HCVPCR:'' };
         cases.push({ code: cur.code, age: cur.age, sel, val });
       }
       return { dateInfo, cases };
@@ -8904,7 +8918,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             const am = after.match(/\b(\d{1,3})\b/);
             pRows.push({ y: ln.y, code, age: am ? am[1] : '' });
           }
-          if(/hbs|hcv|hiv|vdrl|syphilis|west\s*nile|wnv/i.test(ln.text)){
+          if(/hbs|hcv|pcr|hiv|vdrl|syphilis|west\s*nile|wnv/i.test(ln.text)){
             testLines.push({ y: ln.y, text: ln.text });
           }
         });
@@ -8954,15 +8968,17 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           }
 
           const seg = assignedLines.map(tl => tl.text).join(' ');
+          const segNoPcr = seg.replace(/hcv\s*[-–]?\s*(rna|pcr)|hcv\s+rna[^•\n]*/gi, '');
           const sel = {
-            HBs:  /hbs\s*ag|hbs/i.test(seg),
-            HCV:  /hcv/i.test(seg),
-            HIV:  /hiv/i.test(seg),
-            VDRL: /vdrl|syphilis/i.test(seg),
-            WNV:  /west\s*nile|wnv/i.test(seg)
+            HBs:    /hbs\s*ag|hbs/i.test(seg),
+            HCV:    /hcv\s*ab|hcv\s*anti|\bhcv\b/i.test(segNoPcr),
+            HIV:    /hiv/i.test(seg),
+            VDRL:   /vdrl|syphilis/i.test(seg),
+            WNV:    /west\s*nile|wnv/i.test(seg),
+            HCVPCR: /hcv\s*[-–]?\s*(pcr|rna)|\bpcr\b/i.test(seg)
           };
           if(!Object.values(sel).some(Boolean)) sel.WNV = true;
-          cases.push({ code: pr.code, age: pr.age, sel, val: { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'' } });
+          cases.push({ code: pr.code, age: pr.age, sel, val: { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'', HCVPCR:'' } });
         });
       }
 
@@ -9208,17 +9224,18 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     }
 
     function bcCalcClaimStats(cases, prices){
-      const p = prices || bcStore.prices || { WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0 };
-      let totalTests = 0, wnvCount = 0, compCount = 0, grandTotal = 0;
+      const p = Object.assign({ WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0, HCVPCR:200 }, prices || bcStore.prices || {});
+      let totalTests = 0, wnvCount = 0, pcrCount = 0, compCount = 0, grandTotal = 0;
       const compCaseNums = [];
       const rowData = (cases || []).map((c, idx) => {
-        const ordered = ['WNV','HBs','HCV','HIV','VDRL'];
+        const ordered = ['WNV','HCVPCR','HBs','HCV','HIV','VDRL'];
         const labels = {
-          WNV:  'West Nile Virus igM',
-          HBs:  'HBs Ag.',
-          HCV:  'HCV AB',
-          HIV:  'HIV 1&2 Ag/Ab Combo',
-          VDRL: 'VDRL'
+          WNV:    'West Nile Virus igM',
+          HCVPCR: 'HCV PCR',
+          HBs:    'HBs Ag.',
+          HCV:    'HCV AB',
+          HIV:    'HIV 1&2 Ag/Ab Combo',
+          VDRL:   'VDRL'
         };
         let rowCnt = 0, rowTot = 0, hasComp = false;
         const partsHtml = [];
@@ -9229,6 +9246,9 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           if(k === 'WNV'){
             wnvCount++;
             partsHtml.push(`<b class="wnv">${labels[k]} (${unit})</b>`);
+          }else if(k === 'HCVPCR'){
+            pcrCount++;
+            partsHtml.push(`<b style="color:#6d28d9">${labels[k]} (${unit})</b>`);
           }else{
             compCount++; hasComp = true;
             partsHtml.push(`${labels[k]} (${unit})`);
@@ -9244,7 +9264,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           tot: rowTot
         };
       });
-      return { casesCount: rowData.length, totalTests, wnvCount, compCount, compCaseNums, grandTotal, rowData, prices: p };
+      return { casesCount: rowData.length, totalTests, wnvCount, pcrCount, compCount, compCaseNums, grandTotal, rowData, prices: p };
     }
 
     function bcBuildClaimPagesHTML(claimObj){
@@ -9287,7 +9307,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           `<thead><tr><th>اسم التحليل / البند</th><th style="width:14%">العدد</th><th style="width:16%">سعر الوحدة</th><th style="width:18%">الإجمالي</th></tr></thead>` +
           `<tbody>` +
             `<tr><td>تحليل West Nile Virus igM (WNV)</td><td>${st.wnvCount}</td><td>${fmtNum(wnvP)}</td><td>${fmtNum(st.wnvCount * wnvP)}</td></tr>` +
-            `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compRangeNote}</td><td>${st.compCount}</td><td>${virUniform ? fmtNum(virPrices[0]) : 'متنوع'}</td><td>${fmtNum(st.grandTotal - st.wnvCount * wnvP)}</td></tr>` +
+            (st.pcrCount ? `<tr><td>تحليل HCV PCR (HCV RNA RT-PCR)</td><td>${st.pcrCount}</td><td>${fmtNum(Number(st.prices.HCVPCR)||200)}</td><td>${fmtNum(st.pcrCount * (Number(st.prices.HCVPCR)||200))}</td></tr>` : '') +
+            `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compRangeNote}</td><td>${st.compCount}</td><td>${virUniform ? fmtNum(virPrices[0]) : 'متنوع'}</td><td>${fmtNum(st.grandTotal - st.wnvCount * wnvP - st.pcrCount * (Number(st.prices.HCVPCR)||200))}</td></tr>` +
             `<tr class="cl-net-bar"><td colspan="3" style="text-align:right">صافي إجمالي المطالبة المالية المستحقة — فقط وقدره: ${bcEsc(arabicMoneyWords(st.grandTotal))}</td><td>${fmtNum(st.grandTotal)}</td></tr>` +
           `</tbody>` +
         `</table>` +
@@ -9314,7 +9335,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             `</div>` +
             `<table class="cl-meta">` +
               `<tr><td class="k">الجهة الموجه إليها:</td><td class="v">بلوكتشين لاب — Blockchain Labs</td><td class="k">تاريخ الكشف الوارد:</td><td class="v">${bcEsc(claimObj.dateAr)}${claimObj.dateEn ? ' (' + bcEsc(claimObj.dateEn) + ')' : ''}</td></tr>` +
-              `<tr><td class="k">تسعير WNV المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtNum(wnvP)}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${bcEsc(virLabel)}</td></tr>` +
+              `<tr><td class="k">التسعير المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtNum(wnvP)}${st.pcrCount ? ' | HCV PCR = ' + fmtNum(Number(st.prices.HCVPCR)||200) : ''}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${bcEsc(virLabel)}</td></tr>` +
             `</table>` +
             `<table class="cl-kpis">` +
               `<tr><th>إجمالي عدد الحالات</th><th>إجمالي الفحوصات المنفذة</th><th>فحوصات WNV (فئة ${fmtNum(wnvP)})</th><th>الفحوصات المصاحبة (${virUniform ? 'فئة ' + fmtNum(virPrices[0]) : 'متنوع'})</th><th class="net-h">صافي المطالبة المالية</th></tr>` +
@@ -9366,7 +9387,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       if(enIn  && !enIn.value)  enIn.value  = def.en;
 
       const p = bcStore.prices || { WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0 };
-      ['WNV','HBs','HCV','HIV','VDRL'].forEach(k => {
+      ['WNV','HBs','HCV','HIV','VDRL','HCVPCR'].forEach(k => {
         const inp = document.getElementById('bcPrice' + k);
         if(inp) inp.value = p[k] != null ? p[k] : 0;
       });
@@ -9453,7 +9474,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       else selectedClaimBatchIds.delete(cb.dataset.clBid);
       bcRenderClaimsStub();
     });
-    ['WNV','HBs','HCV','HIV','VDRL'].forEach(k => {
+    ['WNV','HBs','HCV','HIV','VDRL','HCVPCR'].forEach(k => {
       document.getElementById('bcPrice' + k)?.addEventListener('input', e => {
         bcStore.prices[k] = Number(e.target.value) || 0;
         bcSave();
@@ -9461,7 +9482,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       });
     });
     document.getElementById('bcClResetPrices')?.addEventListener('click', () => {
-      bcStore.prices = { WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0 };
+      bcStore.prices = { WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0, HCVPCR:200 };
       bcSave(); bcRenderClaimsStub();
     });
     function bcBuildCurrentClaimObj(){
@@ -9565,7 +9586,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         return dk && dk.startsWith(activeMonth);
       });
 
-      let totCases = 0, totWnvOnly = 0, totWithVir = 0;
+      let totCases = 0, totWnvOnly = 0, totWithVir = 0, totPcr = 0;
       const rowsHtml = batches.map(b => {
         const dInfo = bcParseDateParts(b.dateKey || b.date);
         const dk = b.dateKey || dInfo.dateKey;
@@ -9576,8 +9597,12 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           if(hasVir) cVir++; else cWnv++;
         });
         const n = cases.length;
+        const pcrPrice = Number((bcStore.prices && bcStore.prices.HCVPCR) != null ? bcStore.prices.HCVPCR : 200);
+        let cPcr = 0;
+        cases.forEach(c => { if(c.sel && c.sel.HCVPCR) cPcr++; });
         totCases += n; totWnvOnly += cWnv; totWithVir += cVir;
-        const rev = n * pkgPrice, cost = n * caseCost, prof = n * unitProfit;
+        totPcr += cPcr;
+        const rev = (n * pkgPrice) + (cPcr * pcrPrice), cost = n * caseCost, prof = rev - cost;
         const linkedClaim = (bcStore.claims || []).find(cl => cl.dateKey === dk || cl.ref === dInfo.claimRef);
         const payBadge = linkedClaim
           ? (linkedClaim.paid ? '<span class="bc-paid-badge paid">✅ مسددة</span>' : '<span class="bc-paid-badge unpaid">⏳ غير مسددة</span>')
@@ -9594,9 +9619,10 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         `</tr>`;
       }).join('');
 
-      const totRev = totCases * pkgPrice;
+      const pcrUnitP = Number((bcStore.prices && bcStore.prices.HCVPCR) != null ? bcStore.prices.HCVPCR : 200);
+      const totRev = (totCases * pkgPrice) + (totPcr * pcrUnitP);
       const totCost = totCases * caseCost;
-      const totProfit = totCases * unitProfit;
+      const totProfit = totRev - totCost;
       const filteredClaims = (bcStore.claims || []).filter(cl => activeMonth === 'all' || (cl.dateKey || '').startsWith(activeMonth));
       const paidEgp   = filteredClaims.filter(c =>  c.paid).reduce((a, c) => a + (Number(c.grandTotal) || 0), 0);
       const unpaidEgp = filteredClaims.filter(c => !c.paid).reduce((a, c) => a + (Number(c.grandTotal) || 0), 0);
@@ -10044,8 +10070,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         if(am) age = am[1];
 
         // Extract Tests & Results line-by-line
-        const sel = { HBs:false, HCV:false, HIV:false, VDRL:false, WNV:false };
-        const val = { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'' };
+        const sel = { HBs:false, HCV:false, HIV:false, VDRL:false, WNV:false, HCVPCR:false };
+        const val = { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'', HCVPCR:'' };
         const resFlags = [];
 
         function extractResultFromLine(line, isVdrl){
@@ -10078,6 +10104,13 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           }else if(/\bvdrl\b/i.test(ln)){
             sel.VDRL = true;
             val.VDRL = extractResultFromLine(ln, true);
+          }else if(/hcv\s*[-–]?\s*(pcr|rna)/i.test(ln)){
+            sel.HCVPCR = true;
+            if(/not\s*detected|undetected|negative/i.test(ln)) val.HCVPCR = 'Not Detected';
+            else{
+              const pm = ln.match(/Detected\s+([^\s]+(?:\s*IU\/mL)?)/i);
+              val.HCVPCR = pm ? pm[1].trim() : 'Detected';
+            }
           }else if(/west\s*nile\s*virus|wnv.*igm/i.test(ln) && /(Non-Reactive|Equivocal|Reactive|\d+\.\d+)/i.test(ln)){
             sel.WNV = true;
             const v = extractResultFromLine(ln, false);

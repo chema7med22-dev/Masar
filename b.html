@@ -286,7 +286,8 @@
     {k:'HCV',  name:'HCV AB', desc:'Hepatitis C Antibody',        h:'HCV Ab'},
     {k:'HIV',  name:'HIV 1&amp;2 Ag/Ab Combo', desc:'',            h:'HIV 1&amp;2'},
     {k:'VDRL', name:'VDRL',   desc:'Syphilis',                    h:'VDRL'},
-    {k:'WNV',  name:'West Nile Virus (WNV) IgM Antibodies', desc:'', h:'West Nile IgM'}
+    {k:'WNV',  name:'West Nile Virus (WNV) IgM Antibodies', desc:'', h:'West Nile IgM'},
+    {k:'HCVPCR', name:'HCV PCR', desc:'Hepatitis C Virus RNA - RT-PCR', h:'HCV PCR'}
   ];
   const RNG = 'Not Detected: &lt; 0.90<br>Equivocal: 0.90 &ndash; 1.10<br>Detected: &gt; 1.10';
   const PARAS = [
@@ -304,6 +305,15 @@
   const pad4 = n => String(n).padStart(4, '0');
 
   function interpret(key, raw){
+    if(key === 'HCVPCR'){
+      const s = String(raw || '').trim();
+      if(!s) return null;
+      const low = s.toLowerCase();
+      if(/^(not\s*detected|undetected|negative|neg|nil|0|<\s*15(\s*iu\/ml)?)$/i.test(low) || low.includes('not detected') || low.includes('undetected')){
+        return {label:'Not Detected', num:(low.includes('15') ? '< 15 IU/mL' : ''), color:'#16794C', kind:'neg'};
+      }
+      return {label:'Detected', num:s, color:'#C0392B', kind:'pos'};
+    }
     if(key === 'VDRL'){
       const s = String(raw || '').trim().toLowerCase();
       if(s === 'negative') return {label:'Negative', num:'', color:'#16794C', kind:'neg'};
@@ -439,7 +449,7 @@
       if(t.k === 'WNV' && r.kind === 'neg') wnvNeg = true;
       rows += `<tr><td><b>${t.name}</b>${t.desc ? ' <span style="color:#6B7785">(' + t.desc + ')</span>' : ''}</td>` +
               `<td class="rv"><b style="color:${r.color}">${r.label}</b>${r.num ? '&nbsp; <b class="n">' + r.num + '</b>' : ''}</td>` +
-              `<td class="rg">${t.k === 'VDRL' ? 'Negative' : RNG}</td></tr>`;
+              `<td class="rg">${t.k === 'VDRL' ? 'Negative' : (t.k === 'HCVPCR' ? 'Not Detected (&lt; 15 IU/mL)' : RNG)}</td></tr>`;
     });
     const paras = wnvNeg ? PARAS : PARAS.slice(0, 1);
     const ageStr = /^\d+$/.test(String(c.age || '').trim()) ? (String(c.age).trim() + ' Years') : esc(c.age);
@@ -464,24 +474,26 @@
   }
 
   function buildClaimPagesHTML(cl){
-    const p = cl.prices || { WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0 };
+    const p = Object.assign({ WNV:800, HBs:0, HCV:0, HIV:0, VDRL:0, HCVPCR:200 }, cl.prices || {});
     const wnvP = Number(p.WNV) || 0;
+    const pcrP = Number(p.HCVPCR) || 200;
     const virP = [p.HBs, p.HCV, p.HIV, p.VDRL].map(x => Number(x) || 0);
     const virUni = virP.every(v => v === virP[0]);
     const virLbl = virUni ? `HBsAg / HCV / HIV / VDRL = ${virP[0]}` : `HBs(${virP[0]}) / HCV(${virP[1]}) / HIV(${virP[2]}) / VDRL(${virP[3]})`;
     const fmtN = n => Number(n || 0).toLocaleString('en-US');
 
-    let totalTests = 0, wnvCount = 0, compCount = 0, grandTotal = 0;
+    let totalTests = 0, wnvCount = 0, pcrCount = 0, compCount = 0, grandTotal = 0;
     const compNums = [];
-    const labels = { WNV:'West Nile Virus igM', HBs:'HBs Ag.', HCV:'HCV AB', HIV:'HIV 1&2 Ag/Ab Combo', VDRL:'VDRL' };
+    const labels = { WNV:'West Nile Virus igM', HCVPCR:'HCV PCR', HBs:'HBs Ag.', HCV:'HCV AB', HIV:'HIV 1&2 Ag/Ab Combo', VDRL:'VDRL' };
     const rows = (cl.cases || []).map((c, i) => {
       let rc = 0, rt = 0, hasC = false;
       const parts = [];
-      ['WNV','HBs','HCV','HIV','VDRL'].forEach(k => {
+      ['WNV','HCVPCR','HBs','HCV','HIV','VDRL'].forEach(k => {
         if(!c.sel || !c.sel[k]) return;
         const u = Number(p[k]) || 0;
         rc++; totalTests++; rt += u; grandTotal += u;
         if(k === 'WNV'){ wnvCount++; parts.push(`<b class="wnv">${labels[k]} (${u})</b>`); }
+        else if(k === 'HCVPCR'){ pcrCount++; parts.push(`<b style="color:#6d28d9">${labels[k]} (${u})</b>`); }
         else { compCount++; hasC = true; parts.push(`${labels[k]} (${u})`); }
       });
       if(hasC) compNums.push(i + 1);
@@ -507,7 +519,8 @@
       `<div class="cl-sec-title">ملخص إحصائي للتحاليل وفئات التسعير</div>` +
       `<table class="cl-sum"><thead><tr><th>اسم التحليل / البند</th><th style="width:14%">العدد</th><th style="width:16%">سعر الوحدة</th><th style="width:18%">الإجمالي</th></tr></thead><tbody>` +
       `<tr><td>تحليل West Nile Virus igM (WNV)</td><td>${wnvCount}</td><td>${fmtN(wnvP)}</td><td>${fmtN(wnvCount * wnvP)}</td></tr>` +
-      `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compNote}</td><td>${compCount}</td><td>${virUni ? fmtN(virP[0]) : 'متنوع'}</td><td>${fmtN(grandTotal - wnvCount * wnvP)}</td></tr>` +
+      (pcrCount ? `<tr><td>تحليل HCV PCR (HCV RNA RT-PCR)</td><td>${pcrCount}</td><td>${fmtN(pcrP)}</td><td>${fmtN(pcrCount * pcrP)}</td></tr>` : '') +
+      `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compNote}</td><td>${compCount}</td><td>${virUni ? fmtN(virP[0]) : 'متنوع'}</td><td>${fmtN(grandTotal - wnvCount * wnvP - pcrCount * pcrP)}</td></tr>` +
       `<tr class="cl-net-bar"><td colspan="3" style="text-align:right">صافي إجمالي المطالبة المالية المستحقة — فقط وقدره: ${esc(arabicMoneyWords(grandTotal))}</td><td>${fmtN(grandTotal)}</td></tr>` +
       `</tbody></table>` +
       `<table class="cl-sigs"><tr>` +
@@ -524,7 +537,7 @@
         b += `<div class="cl-banner"><div class="cl-brand-wrap"><div class="cl-logo-box">م</div><div><div class="cl-brand-name">معمل مسار للتحاليل الطبية</div><div class="cl-brand-sub">MASAR MEDICAL LABORATORY — للتحاليل الطبية المتخصصة والفحوصات الفيروسية</div></div></div>` +
              `<div class="cl-ref-box"><div class="cl-ref-title">مطالبة مالية رسمية</div><div>التاريخ: ${esc(cl.dateAr)}</div><div>المرجع: ${esc(cl.ref)}</div></div></div>` +
              `<table class="cl-meta"><tr><td class="k">الجهة الموجه إليها:</td><td class="v">بلوكتشين لاب — Blockchain Labs</td><td class="k">تاريخ الكشف الوارد:</td><td class="v">${esc(cl.dateAr)}${cl.dateEn ? ' (' + esc(cl.dateEn) + ')' : ''}</td></tr>` +
-             `<tr><td class="k">تسعير WNV المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtN(wnvP)}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${esc(virLbl)}</td></tr></table>` +
+             `<tr><td class="k">التسعير المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtN(wnvP)}${pcrCount ? ' | HCV PCR = ' + fmtN(pcrP) : ''}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${esc(virLbl)}</td></tr></table>` +
              `<table class="cl-kpis"><tr><th>إجمالي عدد الحالات</th><th>إجمالي الفحوصات المنفذة</th><th>فحوصات WNV (فئة ${fmtN(wnvP)})</th><th>الفحوصات المصاحبة</th><th class="net-h">صافي المطالبة المالية</th></tr>` +
              `<tr><td>${rows.length} حالة</td><td>${totalTests} فحصاً</td><td>${wnvCount} فحصاً</td><td>${compCount} فحصاً</td><td class="net-v">${fmtN(grandTotal)}</td></tr></table>` +
              `<div class="cl-sec-title">بيان تفصيلي بالحالات والتحاليل الطبية المنفذة (كشف ${esc(cl.dateAr)})</div>`;
