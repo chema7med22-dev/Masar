@@ -2111,6 +2111,10 @@ body.aahl-locked #aahlAuthGate{display:flex}
           <span class="sb-text">🏥 الرحمة</span>
           <span class="sb-count" id="cntL2LElrahma" style="background:#0e9f8e;color:#fff">0</span>
         </button>
+        <div id="l2lDynamicPartnersSub"></div>
+        <button type="button" class="sb-item" id="btnAddL2LPartner" title="إضافة شريك Lab-to-Lab جديد" style="border-top:1px dashed rgba(148,163,184,.25);margin-top:4px;padding-top:8px;color:#38bdf8">
+          <span class="sb-text">➕ إضافة شريك جديد</span>
+        </button>
       </div>
 
       <div class="sb-section-lbl">AI &amp; Clinical Ops</div>
@@ -2349,15 +2353,20 @@ body.aahl-locked #aahlAuthGate{display:flex}
             <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:7px">QUICK PANELS (1-CLICK)</div>
             <div class="bundle-grid" id="bundleGrid"></div>
 
-            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-              <input type="text" id="catPickSearch" placeholder="Filter tests by name, code, or department..." style="flex:1;min-width:160px">
-              <select id="catPickDept" style="width:165px">
+            <div id="selectedTestsChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;position:relative">
+              <div style="flex:1;min-width:200px;position:relative">
+                <input type="text" id="catPickSearch" autocomplete="off" placeholder="🔎 اكتب اسم التحليل أو أول حرف (مثال: vdrl، cbc، tsh، صورة دم) واضغط Enter للإضافة..." style="width:100%;padding-right:12px">
+                <div id="catSmartSuggest" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:80;background:var(--surface,#fff);border:1.5px solid var(--teal,#0e9f8e);border-radius:11px;box-shadow:0 14px 36px rgba(15,23,42,.22);max-height:310px;overflow-y:auto"></div>
+              </div>
+              <select id="catPickDept" style="width:185px">
                 <option value="ALL">All Departments</option>
                 <option value="Hematology">Hematology</option>
                 <option value="Clinical Chemistry">Clinical Chemistry</option>
                 <option value="Clinical Pathology">Clinical Pathology</option>
                 <option value="Immunology & Hormones">Immunology &amp; Hormones</option>
                 <option value="Microbiology">Microbiology</option>
+                <option value="Molecular Biology & PCR">Molecular Biology &amp; PCR</option>
               </select>
             </div>
             <div class="cat-pick-list" id="catPickList"></div>
@@ -2602,9 +2611,11 @@ body.aahl-locked #aahlAuthGate{display:flex}
                   <p id="l2lHeroSub">إدخال سريع بالـ Enter · استيراد ريكوست PDF/صورة · تقارير A4 مخصصة ومطالبات مالية تلقائية</p>
                 </div>
               </div>
-              <div class="l2l-hero-partners">
+              <div class="l2l-hero-partners" id="l2lHeroPartnersBar">
                 <button type="button" class="l2l-ptab active" data-l2l-switch="blockchain">🧬 Blockchain Lab</button>
                 <button type="button" class="l2l-ptab" data-l2l-switch="elrahma">🏥 الرحمة</button>
+                <span id="l2lDynamicPartnersTabs" style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>
+                <button type="button" class="l2l-ptab" id="btnAddL2LPartnerHero" style="border-style:dashed;color:#38bdf8">➕ شريك جديد</button>
                 <button type="button" class="bc-btn teal mini" id="bcBtnCloudPush" title="نشر النتائج والمطالبات وحالة السداد لبوابة Blockchain">☁️ مزامنة البوابة</button>
                 <button type="button" class="bc-btn sec mini" id="bcBtnPortalModal" title="إعدادات لينك بوابة بلوكتشين المختصر وكلمة المرور">🔗 بوابة بلوكتشين</button>
               </div>
@@ -2842,33 +2853,59 @@ body.aahl-locked #aahlAuthGate{display:flex}
             </div>
           </div>
 
-          <!-- PARTNER 2: ELRAHMA (LINKED LIVE WITH MAIN LIS VISITS) -->
+          <!-- PARTNER 2+: ELRAHMA & ALL DYNAMIC LAB-TO-LAB PARTNERS (DAILY INSTANT SETTLEMENT + CLAIMS) -->
           <div id="l2lPartnerElrahma" style="display:none">
             <div class="bc-card" style="margin-bottom:14px">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
                 <div>
-                  <h3 style="margin:0;color:#f8fafc">🏥 حالات الرحمة — Lab to Lab (PRICE 2026)</h3>
-                  <div style="font-size:12px;color:#94a3b8;margin-top:3px">أي زيارة مسجلة باسم شريك «الرحمة» في برنامج المعمل تظهر هنا تلقائياً لمتابعة النتائج ومزامنتها مع بوابة الرحمة وإصدار المطالبات.</div>
+                  <h3 id="rhPaneTitle" style="margin:0;color:#f8fafc">🏥 الرحمة — حساب يومي فوري (اليوم بيومه)</h3>
+                  <div id="rhPaneSub" style="font-size:12px;color:#94a3b8;margin-top:3px">كل زيارة مسجلة باسم شريك «الرحمة» تظهر هنا تلقائياً لتسوية حساب اليوم فوراً ومزامنة النتائج الجاهزة مع البوابة.</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <button type="button" class="bc-btn teal" id="rhBtnNewVisit">➕ زيارة جديدة للرحمة</button>
-                  <button type="button" class="bc-btn" id="rhBtnPortalModal" style="background:linear-gradient(135deg,#0f2342,#1e3a5f);border:1px solid #d4af37;color:#f3d778">🔗 بوابة الرحمة</button>
+                  <button type="button" class="bc-btn teal" id="rhBtnNewVisit">➕ زيارة جديدة</button>
+                  <button type="button" class="bc-btn" id="rhBtnSettleDay" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:800">💵 تسديد كل حالات اليوم</button>
+                  <button type="button" class="bc-btn" id="rhBtnPortalModal" style="background:linear-gradient(135deg,#0f2342,#1e3a5f);border:1px solid #d4af37;color:#f3d778">🔗 بوابة النتائج</button>
                   <button type="button" class="bc-btn sec" id="rhBtnSyncNow">☁️ مزامنة البوابة</button>
-                  <button type="button" class="bc-btn sec" id="rhBtnPriceModal">💲 أسعار الرحمة (PRICE 2026)</button>
-                  <button type="button" class="bc-btn sec" id="rhBtnPrintClaim">🧾 طباعة مطالبة الرحمة</button>
+                  <button type="button" class="bc-btn sec" id="rhBtnPriceModal">💲 قائمة الأسعار</button>
+                  <button type="button" class="bc-btn sec" id="rhBtnPrintClaim">🧾 كشف حساب اليوم</button>
                 </div>
               </div>
-              <div id="rhKpiRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-                <input type="text" id="rhSearch" placeholder="🔎 بحث باسم المريض أو رقم الزيارة أو التحليل..." style="flex:1;min-width:200px;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px">
-                <input type="month" id="rhMonth" style="background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px">
-                <select id="rhStatus" style="background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px">
-                  <option value="all">كل الحالات</option>
-                  <option value="pending">قيد الانتظار / المراجعة</option>
-                  <option value="completed">مكتملة / معتمدة</option>
+
+              <!-- Daily Quick Filter Pills -->
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+                <button type="button" class="bc-btn mini teal" data-rh-mode="today" id="rhModeToday">📅 اليوم</button>
+                <button type="button" class="bc-btn mini sec" data-rh-mode="yesterday" id="rhModeYesterday">أمس</button>
+                <button type="button" class="bc-btn mini sec" data-rh-mode="unpaid" id="rhModeUnpaid">⏳ غير المسدد فقط</button>
+                <button type="button" class="bc-btn mini sec" data-rh-mode="all" id="rhModeAll">كل الأيام</button>
+                <input type="date" id="rhDayDate" style="background:#070d19;color:#f3d778;border:1px solid #334155;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700" title="اختيار يوم محدد">
+                <input type="month" id="rhMonth" style="display:none">
+                <select id="rhPayMethodBatch" style="background:#070d19;color:#2dd4bf;border:1px solid #334155;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700" title="طريقة التسديد الفوري">
+                  <option value="Cash">💵 كاش (Cash)</option>
+                  <option value="InstaPay">📱 انستاباي (InstaPay)</option>
                 </select>
               </div>
+
+              <div id="rhKpiRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+                <input type="text" id="rhSearch" placeholder="🔎 بحث باسم المريض أو رقم الزيارة أو التحليل..." style="flex:1;min-width:200px;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px">
+                <select id="rhStatus" style="background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px">
+                  <option value="all">كل الحالات (النتائج)</option>
+                  <option value="pending">نتائج قيد الانتظار</option>
+                  <option value="completed">نتائج مكتملة / جاهزة</option>
+                </select>
+              </div>
+
               <div id="rhVisitsWrap" style="overflow-x:auto"></div>
+
+              <!-- Daily Ledger History (Day by Day) -->
+              <div style="margin-top:18px;border-top:1px solid #1e293b;padding-top:14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <h4 style="margin:0;color:#f3d778;font-size:13.5px">📅 دفتر الحساب اليومي (اليوم بيومه — اضغط على أي يوم لفتحه)</h4>
+                  <span id="rhUnpaidDaysBadge" style="font-size:11.5px;color:#94a3b8"></span>
+                </div>
+                <div id="rhDailyLedgerWrap" style="overflow-x:auto"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -3404,11 +3441,64 @@ body.aahl-locked #aahlAuthGate{display:flex}
 <div class="toast-wrap" id="toastWrap"></div>
 
 
+<!-- Add New Lab-to-Lab Partner Modal -->
+<div id="addPartnerModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.8);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:16px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.65);direction:rtl;text-align:right">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #1e293b;padding-bottom:10px">
+      <h3 style="margin:0;color:#38bdf8;font-size:16px">➕ إضافة معمل شريك Lab-to-Lab جديد</h3>
+      <button type="button" class="bc-btn danger mini" id="addPartnerClose">✕ إغلاق</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:12px;line-height:1.6">
+      بضغطة واحدة ينضاف المعمل الشريك تلقائياً في الاستقبال + القائمة الجانبية + قائمة أسعار خاصة + رابط بوابة نتائج مستقل (<code>p.html</code>) بـ PIN خاص!
+    </div>
+    <div style="display:grid;gap:10px">
+      <div>
+        <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:700">اسم المعمل الشريك *</label>
+        <input type="text" id="newPName" placeholder="مثال: معمل الشفاء / معمل النور..." style="width:100%;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:9px 12px;font:inherit;font-size:13.5px">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:700">نظام المحاسبة</label>
+          <select id="newPBilling" style="width:100%;background:#070d19;color:#2dd4bf;border:1px solid #334155;border-radius:9px;padding:9px 10px;font:inherit;font-size:13px;font-weight:700">
+            <option value="daily">💵 يومي فوري (اليوم بيومه)</option>
+            <option value="claims">🧾 مطالبات مجمّعة (شهري/بالدفعة)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:700">كود بوابة النتائج (PIN)</label>
+          <input type="text" id="newPPin" value="2028" style="width:100%;background:#070d19;color:#f3d778;border:1px solid #334155;border-radius:9px;padding:9px 10px;font-family:monospace;font-size:14px;text-align:center;letter-spacing:2px">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:700">أساس قائمة الأسعار</label>
+          <select id="newPPriceBase" style="width:100%;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:9px 10px;font:inherit;font-size:12.5px">
+            <option value="rahma">نسخ أسعار الرحمة (PRICE 2026)</option>
+            <option value="discount">الأسعار العادية مع خصم %</option>
+            <option value="retail">الأسعار العادية بدون خصم</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:700">نسبة الخصم % (لو اخترت خصم)</label>
+          <input type="number" id="newPDisc" value="30" min="0" max="80" style="width:100%;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:9px 10px;font:inherit;font-size:13px;text-align:center">
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;font-weight:700">رقم الواتساب / التليفون (اختياري)</label>
+        <input type="text" id="newPPhone" placeholder="010 / 011 / 012..." style="width:100%;background:#070d19;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;direction:ltr;text-align:left">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button type="button" class="bc-btn teal" id="saveNewPartnerBtn">✅ إنشاء المعمل الشريك وتفعيل بوابته</button>
+    </div>
+  </div>
+</div>
+
 <!-- Elrahma Portal & Cloud Sync Modal -->
 <div id="rhPortalModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
   <div style="background:#0f172a;color:#e2e8f0;border:1px solid #d4af37;border-radius:16px;max-width:560px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.65);direction:rtl;text-align:right">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #1e293b;padding-bottom:10px">
-      <h3 style="margin:0;color:#f3d778;font-size:16px">🔗 بوابة الرحمة المستقلة (r.html)</h3>
+      <h3 id="rhPortalModalTitle" style="margin:0;color:#f3d778;font-size:16px">🔗 بوابة الرحمة المستقلة</h3>
       <button type="button" class="bc-btn danger mini" id="rhPortalClose">✕ إغلاق</button>
     </div>
     <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:14px">
@@ -3433,7 +3523,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
       </div>
     </div>
     <div style="font-size:11.5px;color:#94a3b8;background:#070d19;border:1px solid #1e293b;border-radius:9px;padding:9px 12px;margin-bottom:14px;direction:ltr;text-align:left">
-      Firebase Isolated Path: <code style="color:#f3d778">lis_labs/aahl-lab-v1/lab_to_lab/elrahma</code>
+      Firebase Isolated Path: <code id="rhPortalPathCode" style="color:#f3d778">lis_labs/aahl-lab-v1/lab_to_lab/elrahma</code>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px">
       <button type="button" class="bc-btn teal" id="rhSaveAndPushBtn">☁️ حفظ الـ PIN ومزامنة النتائج الجاهزة الآن</button>
@@ -3446,7 +3536,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
   <div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:760px;width:100%;max-height:86vh;display:flex;flex-direction:column;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.65);direction:rtl;text-align:right">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:10px">
       <div>
-        <h3 style="margin:0;color:#2dd4bf;font-size:16px">💲 قائمة أسعار الرحمة — PRICE 2026</h3>
+        <h3 id="rhPriceModalTitle" style="margin:0;color:#2dd4bf;font-size:16px">💲 قائمة أسعار الرحمة — PRICE 2026</h3>
         <div style="font-size:11.5px;color:#94a3b8;margin-top:2px">تُطبّق هذه الأسعار تلقائياً عند تسجيل أي زيارة جديدة باسم شريك «الرحمة»</div>
       </div>
       <button type="button" class="bc-btn danger mini" id="rhPriceClose">✕ إغلاق</button>
@@ -3803,6 +3893,117 @@ body.aahl-locked #aahlAuthGate{display:flex}
     {code:'PCR_HPYL', name:'Helicobacter pylori DNA by PCR (Stool)', dept:'Molecular Biology & PCR', subGroup:'INFECTIOUS DISEASE PCR', method:'Real-Time PCR', type:'qual', unit:'', price:600, options:['Not Detected','Detected (Positive)'], normal:'Not Detected'},
     {code:'PCR_JAK2', name:'JAK2 V617F Mutation by PCR', dept:'Molecular Biology & PCR', subGroup:'HEMATOLOGY & ONCOLOGY PCR', method:'Allele-Specific Real-Time PCR', type:'qual', unit:'', price:1400, options:['Not Detected (Wild Type)','Detected (Mutant Positive)'], normal:'Not Detected (Wild Type)'},
     {code:'PCR_BCR', name:'BCR-ABL1 Quantitative RT-PCR (IS %)', dept:'Molecular Biology & PCR', subGroup:'HEMATOLOGY & ONCOLOGY PCR', method:'Real-Time Quantitative RT-PCR', type:'qual', unit:'% IS', price:1800, options:['Not Detected','Detected (Quantified)'], normal:'Not Detected'}
+  ,
+    // DEEP CATALOG EXPANSION (SEROLOGY, AUTOIMMUNE, HORMONES, HEMATOLOGY, 24H URINE, TDM, BODY FLUIDS)
+    {"code": "VDRL", "name": "VDRL (Syphilis Screening)", "dept": "Immunology & Hormones", "subGroup": "INFECTIOUS SEROLOGY", "method": "Flocculation / Rapid Slide", "type": "qual", "unit": "", "price": 120, "options": ["Non-Reactive", "Weakly Reactive", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "RPR", "name": "RPR (Rapid Plasma Reagin — Syphilis)", "dept": "Immunology & Hormones", "subGroup": "INFECTIOUS SEROLOGY", "method": "Carbon Antigen Flocculation", "type": "qual", "unit": "", "price": 130, "options": ["Non-Reactive", "Weakly Reactive", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "TPHA", "name": "TPHA (Treponema pallidum Confirmation)", "dept": "Immunology & Hormones", "subGroup": "INFECTIOUS SEROLOGY", "method": "Hemagglutination / CLIA", "type": "qual", "unit": "", "price": 220, "options": ["Non-Reactive", "Borderline", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "HBEAG", "name": "HBeAg (Hepatitis B e Antigen)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / CLIA", "type": "qual", "unit": "", "price": 240, "options": ["Non-Reactive", "Borderline", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "HBEAB", "name": "Anti-HBe (Hepatitis B e Antibody)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / CLIA", "type": "qual", "unit": "", "price": 240, "options": ["Non-Reactive", "Borderline", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "HBC_M", "name": "Anti-HBc IgM (Hepatitis B Core IgM)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / CLIA", "type": "qual", "unit": "", "price": 260, "options": ["Non-Reactive", "Borderline", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "HBC_T", "name": "Anti-HBc Total (Hepatitis B Core Total)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / CLIA", "type": "qual", "unit": "", "price": 240, "options": ["Non-Reactive", "Borderline", "Reactive"], "normal": "Non-Reactive"},
+    {"code": "HBSAB", "name": "Anti-HBs Quantitative (Hepatitis B Surface Ab)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / CLIA", "type": "numeric", "unit": "mIU/mL", "price": 240, "ref": {"M": [10.0, 1000.0], "F": [10.0, 1000.0], "C": [10.0, 1000.0]}, "normalText": "< 10 Non-Immune | >= 10 Immune"},
+    {"code": "HAV_M", "name": "HAV IgM (Hepatitis A IgM)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / ELISA", "type": "qual", "unit": "", "price": 260, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HAV_G", "name": "HAV IgG (Hepatitis A IgG)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ECLIA / ELISA", "type": "qual", "unit": "", "price": 250, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HEV_M", "name": "HEV IgM (Hepatitis E IgM)", "dept": "Immunology & Hormones", "subGroup": "VIRAL HEPATITIS", "method": "ELISA", "type": "qual", "unit": "", "price": 320, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HSV1_G", "name": "HSV-1 IgG (Herpes Simplex Type 1)", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA / CLIA", "type": "qual", "unit": "", "price": 220, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HSV1_M", "name": "HSV-1 IgM (Herpes Simplex Type 1)", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA / CLIA", "type": "qual", "unit": "", "price": 220, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HSV2_G", "name": "HSV-2 IgG (Herpes Simplex Type 2)", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA / CLIA", "type": "qual", "unit": "", "price": 220, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HSV2_M", "name": "HSV-2 IgM (Herpes Simplex Type 2)", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA / CLIA", "type": "qual", "unit": "", "price": 220, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "EBV_M", "name": "EBV VCA IgM (Epstein-Barr Virus)", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA / CLIA", "type": "qual", "unit": "", "price": 260, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "EBV_G", "name": "EBV VCA IgG (Epstein-Barr Virus)", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA / CLIA", "type": "qual", "unit": "", "price": 260, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "WNV_M", "name": "West Nile Virus IgM", "dept": "Immunology & Hormones", "subGroup": "TORCH & VIRAL SEROLOGY", "method": "ELISA Assay", "type": "qual", "unit": "", "price": 950, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "HPYL_AB", "name": "H. pylori Antibodies (Serum IgG)", "dept": "Immunology & Hormones", "subGroup": "BACTERIAL SEROLOGY", "method": "ELISA / Rapid", "type": "qual", "unit": "", "price": 140, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "TYPH_M", "name": "Typhoid IgM (Salmonella Typhi)", "dept": "Immunology & Hormones", "subGroup": "BACTERIAL SEROLOGY", "method": "Immunochromatography / ELISA", "type": "qual", "unit": "", "price": 150, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "TYPH_G", "name": "Typhoid IgG (Salmonella Typhi)", "dept": "Immunology & Hormones", "subGroup": "BACTERIAL SEROLOGY", "method": "Immunochromatography / ELISA", "type": "qual", "unit": "", "price": 150, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "CHLAM_G", "name": "Chlamydia trachomatis IgG", "dept": "Immunology & Hormones", "subGroup": "BACTERIAL SEROLOGY", "method": "ELISA", "type": "qual", "unit": "", "price": 240, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "CHLAM_M", "name": "Chlamydia trachomatis IgM", "dept": "Immunology & Hormones", "subGroup": "BACTERIAL SEROLOGY", "method": "ELISA", "type": "qual", "unit": "", "price": 240, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "BILH_AB", "name": "Bilharzia (Schistosoma) Antibodies (IHA)", "dept": "Immunology & Hormones", "subGroup": "PARASITIC SEROLOGY", "method": "IHA / ELISA", "type": "qual", "unit": "", "price": 180, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "AMOEBA_AB", "name": "Amoeba (E. histolytica) Antibodies", "dept": "Immunology & Hormones", "subGroup": "PARASITIC SEROLOGY", "method": "IHA / ELISA", "type": "qual", "unit": "", "price": 180, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "FASCIOLA", "name": "Fasciola Antibodies (IHA)", "dept": "Immunology & Hormones", "subGroup": "PARASITIC SEROLOGY", "method": "IHA / ELISA", "type": "qual", "unit": "", "price": 220, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "HYDATID", "name": "Hydatid (Echinococcus) Antibodies", "dept": "Immunology & Hormones", "subGroup": "PARASITIC SEROLOGY", "method": "IHA / ELISA", "type": "qual", "unit": "", "price": 240, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "MONOSPOT", "name": "Monospot Test (Infectious Mononucleosis)", "dept": "Immunology & Hormones", "subGroup": "INFECTIOUS SEROLOGY", "method": "Slide Agglutination", "type": "qual", "unit": "", "price": 160, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "IGE_TOT", "name": "Total IgE (Allergy Marker)", "dept": "Immunology & Hormones", "subGroup": "IMMUNOGLOBULINS", "method": "ECLIA / Nephelometry", "type": "numeric", "unit": "IU/mL", "price": 240, "ref": {"M": [0, 100], "F": [0, 100], "C": [0, 60]}},
+    {"code": "IGG_TOT", "name": "Total IgG (Serum)", "dept": "Immunology & Hormones", "subGroup": "IMMUNOGLOBULINS", "method": "Nephelometry / Turbidimetry", "type": "numeric", "unit": "mg/dL", "price": 240, "ref": {"M": [700, 1600], "F": [700, 1600], "C": [500, 1300]}},
+    {"code": "IGM_TOT", "name": "Total IgM (Serum)", "dept": "Immunology & Hormones", "subGroup": "IMMUNOGLOBULINS", "method": "Nephelometry / Turbidimetry", "type": "numeric", "unit": "mg/dL", "price": 240, "ref": {"M": [40, 230], "F": [40, 230], "C": [40, 200]}},
+    {"code": "IGA_TOT", "name": "Total IgA (Serum)", "dept": "Immunology & Hormones", "subGroup": "IMMUNOGLOBULINS", "method": "Nephelometry / Turbidimetry", "type": "numeric", "unit": "mg/dL", "price": 240, "ref": {"M": [70, 400], "F": [70, 400], "C": [40, 250]}},
+    {"code": "ADS_DNA", "name": "Anti-dsDNA Antibodies (Quantitative)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA / CLIA", "type": "numeric", "unit": "IU/mL", "price": 320, "ref": {"M": [0, 25], "F": [0, 25], "C": [0, 25]}},
+    {"code": "ACLA_G", "name": "Anti-Cardiolipin IgG (ACLA IgG)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA", "type": "numeric", "unit": "GPL U/mL", "price": 280, "ref": {"M": [0, 12], "F": [0, 12], "C": [0, 12]}},
+    {"code": "ACLA_M", "name": "Anti-Cardiolipin IgM (ACLA IgM)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA", "type": "numeric", "unit": "MPL U/mL", "price": 280, "ref": {"M": [0, 12], "F": [0, 12], "C": [0, 12]}},
+    {"code": "B2GP_G", "name": "Anti-Beta-2 Glycoprotein I IgG", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA", "type": "numeric", "unit": "U/mL", "price": 300, "ref": {"M": [0, 20], "F": [0, 20], "C": [0, 20]}},
+    {"code": "B2GP_M", "name": "Anti-Beta-2 Glycoprotein I IgM", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA", "type": "numeric", "unit": "U/mL", "price": 300, "ref": {"M": [0, 20], "F": [0, 20], "C": [0, 20]}},
+    {"code": "CANCA", "name": "c-ANCA (Anti-PR3 Antibodies)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA / IIF", "type": "qual", "unit": "", "price": 340, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "PANCA", "name": "p-ANCA (Anti-MPO Antibodies)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA / IIF", "type": "qual", "unit": "", "price": 340, "options": ["Negative", "Borderline", "Positive"], "normal": "Negative"},
+    {"code": "AMA", "name": "Anti-Mitochondrial Antibodies (AMA)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "IIF / ELISA", "type": "qual", "unit": "", "price": 300, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "ASMA", "name": "Anti-Smooth Muscle Antibodies (ASMA)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "IIF / ELISA", "type": "qual", "unit": "", "price": 300, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "LKM1", "name": "Anti-LKM1 Antibodies (Autoimmune Hepatitis)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "IIF / ELISA", "type": "qual", "unit": "", "price": 320, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "TTG_A", "name": "Anti-tTG IgA (Celiac Disease)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA", "type": "numeric", "unit": "U/mL", "price": 320, "ref": {"M": [0, 10], "F": [0, 10], "C": [0, 10]}},
+    {"code": "TTG_G", "name": "Anti-tTG IgG (Celiac Disease)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "ELISA", "type": "numeric", "unit": "U/mL", "price": 320, "ref": {"M": [0, 10], "F": [0, 10], "C": [0, 10]}},
+    {"code": "ENA", "name": "ENA Profile (Ro/SSA, La/SSB, Sm, RNP)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "Immunoblot / ELISA", "type": "qual", "unit": "", "price": 550, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "ROSE_W", "name": "Rose-Waaler Test (Rheumatoid)", "dept": "Immunology & Hormones", "subGroup": "AUTOIMMUNE", "method": "Slide Agglutination", "type": "qual", "unit": "", "price": 130, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "TT3", "name": "Total T3 (Triiodothyronine)", "dept": "Immunology & Hormones", "subGroup": "THYROID PROFILE", "method": "ECLIA / CLIA", "type": "numeric", "unit": "ng/mL", "price": 140, "ref": {"M": [0.8, 2.0], "F": [0.8, 2.0], "C": [0.9, 2.4]}},
+    {"code": "TT4", "name": "Total T4 (Thyroxine)", "dept": "Immunology & Hormones", "subGroup": "THYROID PROFILE", "method": "ECLIA / CLIA", "type": "numeric", "unit": "µg/dL", "price": 140, "ref": {"M": [5.1, 14.1], "F": [5.1, 14.1], "C": [6.0, 15.0]}},
+    {"code": "CORT_PM", "name": "Serum Cortisol (Evening — 4 PM)", "dept": "Immunology & Hormones", "subGroup": "ADRENAL HORMONES", "method": "ECLIA / CLIA", "type": "numeric", "unit": "µg/dL", "price": 240, "ref": {"M": [2.3, 11.9], "F": [2.3, 11.9], "C": [2.3, 11.9]}},
+    {"code": "ACTH", "name": "ACTH (Adrenocorticotropic Hormone)", "dept": "Immunology & Hormones", "subGroup": "ADRENAL HORMONES", "method": "ECLIA (EDTA Plasma)", "type": "numeric", "unit": "pg/mL", "price": 340, "ref": {"M": [7.2, 63.3], "F": [7.2, 63.3], "C": [7.2, 63.3]}},
+    {"code": "IGF1", "name": "IGF-1 (Somatomedin-C)", "dept": "Immunology & Hormones", "subGroup": "GROWTH HORMONES", "method": "CLIA", "type": "numeric", "unit": "ng/mL", "price": 420, "ref": {"M": [115, 307], "F": [115, 307], "C": [50, 350]}},
+    {"code": "CALCIT", "name": "Calcitonin (Serum)", "dept": "Immunology & Hormones", "subGroup": "THYROID & CALCIUM", "method": "ECLIA / CLIA", "type": "numeric", "unit": "pg/mL", "price": 360, "ref": {"M": [0, 11.5], "F": [0, 5.0], "C": [0, 10.0]}},
+    {"code": "ALDO", "name": "Serum Aldosterone", "dept": "Immunology & Hormones", "subGroup": "ADRENAL HORMONES", "method": "CLIA / ELISA", "type": "numeric", "unit": "ng/dL", "price": 420, "ref": {"M": [3.0, 35.4], "F": [3.0, 35.4], "C": [3.0, 35.4]}},
+    {"code": "RENIN", "name": "Direct Renin Activity", "dept": "Immunology & Hormones", "subGroup": "ADRENAL HORMONES", "method": "CLIA (EDTA Plasma)", "type": "numeric", "unit": "µIU/mL", "price": 420, "ref": {"M": [2.8, 39.9], "F": [2.8, 39.9], "C": [2.8, 39.9]}},
+    {"code": "PREG_U", "name": "Pregnancy Test in Urine (Qualitative hCG)", "dept": "Immunology & Hormones", "subGroup": "PREGNANCY", "method": "Lateral Flow Rapid", "type": "qual", "unit": "", "price": 60, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "PREG_S", "name": "Pregnancy Test in Serum (Qualitative hCG)", "dept": "Immunology & Hormones", "subGroup": "PREGNANCY", "method": "Rapid Serum Strip", "type": "qual", "unit": "", "price": 100, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "INS_PP", "name": "2h Post-Prandial Insulin", "dept": "Immunology & Hormones", "subGroup": "DIABETES & INSULIN", "method": "ECLIA / CLIA", "type": "numeric", "unit": "µIU/mL", "price": 240, "ref": {"M": [16, 166], "F": [16, 166], "C": [16, 166]}},
+    {"code": "CA724", "name": "CA 72-4 (Gastric Tumor Marker)", "dept": "Immunology & Hormones", "subGroup": "TUMOR MARKERS", "method": "ECLIA", "type": "numeric", "unit": "U/mL", "price": 420, "ref": {"M": [0, 6.9], "F": [0, 6.9], "C": [0, 6.9]}},
+    {"code": "HE4", "name": "HE4 (Ovarian Tumor Marker)", "dept": "Immunology & Hormones", "subGroup": "TUMOR MARKERS", "method": "ECLIA", "type": "numeric", "unit": "pmol/L", "price": 480, "ref": {"M": [0, 70], "F": [0, 70], "C": [0, 70]}},
+    {"code": "TG_TM", "name": "Thyroglobulin (Tumor Marker)", "dept": "Immunology & Hormones", "subGroup": "TUMOR MARKERS", "method": "ECLIA", "type": "numeric", "unit": "ng/mL", "price": 350, "ref": {"M": [1.4, 78], "F": [1.4, 78], "C": [1.4, 78]}},
+    {"code": "BNP", "name": "NT-proBNP (Heart Failure Marker)", "dept": "Immunology & Hormones", "subGroup": "CARDIAC MARKERS", "method": "ECLIA / FIA", "type": "numeric", "unit": "pg/mL", "price": 550, "ref": {"M": [0, 125], "F": [0, 125], "C": [0, 125]}},
+    {"code": "TROP_T", "name": "High-Sensitivity Troponin T (hs-cTnT)", "dept": "Immunology & Hormones", "subGroup": "CARDIAC MARKERS", "method": "ECLIA", "type": "numeric", "unit": "ng/L", "price": 450, "ref": {"M": [0, 14], "F": [0, 14], "C": [0, 14]}},
+    {"code": "BT", "name": "Bleeding Time (Duke / Ivy)", "dept": "Hematology", "subGroup": "COAGULATION", "method": "Ivy / Duke", "type": "numeric", "unit": "min", "price": 60, "ref": {"M": [2.0, 7.0], "F": [2.0, 7.0], "C": [2.0, 7.0]}},
+    {"code": "CT", "name": "Clotting Time (Lee-White)", "dept": "Hematology", "subGroup": "COAGULATION", "method": "Lee-White", "type": "numeric", "unit": "min", "price": 60, "ref": {"M": [4.0, 10.0], "F": [4.0, 10.0], "C": [4.0, 10.0]}},
+    {"code": "COOMBS_D", "name": "Direct Coombs Test (DAT)", "dept": "Hematology", "subGroup": "IMMUNOHEMATOLOGY", "method": "Gel Card / Tube AHG", "type": "qual", "unit": "", "price": 180, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "COOMBS_I", "name": "Indirect Coombs Test (IAT)", "dept": "Hematology", "subGroup": "IMMUNOHEMATOLOGY", "method": "Gel Card / Tube AHG", "type": "qual", "unit": "", "price": 190, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "HB_ELEC", "name": "Hemoglobin Electrophoresis (HbA / HbA2 / HbF / HbS)", "dept": "Hematology", "subGroup": "HEMOGLOBINOPATHY", "method": "Capillary / HPLC", "type": "qual", "unit": "", "price": 380, "options": ["Normal Pattern (HbA >95%, HbA2 <3.5%, HbF <1%)", "Beta-Thalassemia Trait (Elevated HbA2)", "Sickle Cell Trait (HbAS)", "Sickle Cell Disease (HbSS)", "Abnormal — See Comment"], "normal": "Normal Pattern (HbA >95%, HbA2 <3.5%, HbF <1%)"},
+    {"code": "SICKLE", "name": "Sickling Test (HbS Solubility)", "dept": "Hematology", "subGroup": "HEMOGLOBINOPATHY", "method": "Sodium Metabisulfite", "type": "qual", "unit": "", "price": 120, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "OSM_FR", "name": "Osmotic Fragility Test", "dept": "Hematology", "subGroup": "SPECIAL HEMATOLOGY", "method": "Saline Dilution", "type": "qual", "unit": "", "price": 180, "options": ["Normal", "Increased Fragility (Spherocytosis)", "Decreased Fragility (Thalassemia)"], "normal": "Normal"},
+    {"code": "BLOOD_F", "name": "Peripheral Blood Film (CBC Morphology)", "dept": "Hematology", "subGroup": "SPECIAL HEMATOLOGY", "method": "Leishman / Giemsa Stain", "type": "qual", "unit": "", "price": 160, "options": ["Normocytic Normochromic RBCs — Normal Film", "Microcytic Hypochromic Anemia", "Macrocytic Anemia", "Dimorphic Picture", "Reactive Lymphocytosis", "See Clinical Comment"], "normal": "Normocytic Normochromic RBCs — Normal Film"},
+    {"code": "LE_CELL", "name": "LE Cell Phenomenon", "dept": "Hematology", "subGroup": "SPECIAL HEMATOLOGY", "method": "Microscopy", "type": "qual", "unit": "", "price": 140, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "FDP", "name": "Fibrin Degradation Products (FDP)", "dept": "Hematology", "subGroup": "COAGULATION", "method": "Latex Agglutination", "type": "numeric", "unit": "µg/mL", "price": 280, "ref": {"M": [0, 5.0], "F": [0, 5.0], "C": [0, 5.0]}},
+    {"code": "FAC8", "name": "Coagulation Factor VIII Activity", "dept": "Hematology", "subGroup": "COAGULATION", "method": "Clot-Based Assay", "type": "numeric", "unit": "%", "price": 550, "ref": {"M": [50, 150], "F": [50, 150], "C": [50, 150]}},
+    {"code": "FAC9", "name": "Coagulation Factor IX Activity", "dept": "Hematology", "subGroup": "COAGULATION", "method": "Clot-Based Assay", "type": "numeric", "unit": "%", "price": 550, "ref": {"M": [50, 150], "F": [50, 150], "C": [50, 150]}},
+    {"code": "HOMOCYS", "name": "Serum Homocysteine", "dept": "Hematology", "subGroup": "THROMBOPHILIA", "method": "CLIA / Enzymatic", "type": "numeric", "unit": "µmol/L", "price": 420, "ref": {"M": [5.0, 15.0], "F": [5.0, 15.0], "C": [3.0, 11.0]}},
+    {"code": "RBS", "name": "Random Blood Glucose (RBS)", "dept": "Clinical Chemistry", "subGroup": "DIABETES", "method": "Enzymatic (GOD-PAP)", "type": "numeric", "unit": "mg/dL", "price": 55, "ref": {"M": [70, 140], "F": [70, 140], "C": [70, 140]}, "crit": [45, 450]},
+    {"code": "OGTT_1H", "name": "OGTT — 1 Hour Blood Glucose (75g)", "dept": "Clinical Chemistry", "subGroup": "DIABETES", "method": "Enzymatic (GOD-PAP)", "type": "numeric", "unit": "mg/dL", "price": 60, "ref": {"M": [70, 180], "F": [70, 180], "C": [70, 180]}},
+    {"code": "OGTT_2H", "name": "OGTT — 2 Hour Blood Glucose (75g)", "dept": "Clinical Chemistry", "subGroup": "DIABETES", "method": "Enzymatic (GOD-PAP)", "type": "numeric", "unit": "mg/dL", "price": 60, "ref": {"M": [70, 140], "F": [70, 140], "C": [70, 140]}},
+    {"code": "FRUCT", "name": "Serum Fructosamine", "dept": "Clinical Chemistry", "subGroup": "DIABETES", "method": "Colorimetric (NBT)", "type": "numeric", "unit": "µmol/L", "price": 200, "ref": {"M": [200, 285], "F": [200, 285], "C": [200, 285]}},
+    {"code": "AMMONIA", "name": "Plasma Ammonia (NH₃)", "dept": "Clinical Chemistry", "subGroup": "SPECIAL CHEMISTRY", "method": "Enzymatic (EDTA Ice)", "type": "numeric", "unit": "µg/dL", "price": 260, "ref": {"M": [18, 72], "F": [18, 72], "C": [18, 72]}},
+    {"code": "LACTATE", "name": "Plasma Lactate (Lactic Acid)", "dept": "Clinical Chemistry", "subGroup": "SPECIAL CHEMISTRY", "method": "Enzymatic (Fluoride)", "type": "numeric", "unit": "mmol/L", "price": 260, "ref": {"M": [0.5, 2.2], "F": [0.5, 2.2], "C": [0.5, 2.2]}},
+    {"code": "URINE_P24", "name": "24-Hour Urine Total Protein", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "Pyrogallol Red", "type": "numeric", "unit": "mg/24h", "price": 120, "ref": {"M": [0, 150], "F": [0, 150], "C": [0, 150]}},
+    {"code": "URINE_CR24", "name": "24-Hour Urine Creatinine", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "Jaffe Kinetic", "type": "numeric", "unit": "mg/24h", "price": 110, "ref": {"M": [800, 2000], "F": [600, 1800], "C": [400, 1400]}},
+    {"code": "CR_CLEAR", "name": "Creatinine Clearance (24h Urine)", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "Calculated (U×V/P)", "type": "numeric", "unit": "mL/min", "price": 150, "ref": {"M": [97, 137], "F": [88, 128], "C": [70, 140]}},
+    {"code": "URINE_CA24", "name": "24-Hour Urine Calcium", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "Arsenazo III", "type": "numeric", "unit": "mg/24h", "price": 130, "ref": {"M": [100, 300], "F": [100, 250], "C": [50, 200]}},
+    {"code": "URINE_UA24", "name": "24-Hour Urine Uric Acid", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "Uricase", "type": "numeric", "unit": "mg/24h", "price": 130, "ref": {"M": [250, 750], "F": [250, 750], "C": [200, 600]}},
+    {"code": "URINE_OX24", "name": "24-Hour Urine Oxalate", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "Enzymatic", "type": "numeric", "unit": "mg/24h", "price": 260, "ref": {"M": [7, 44], "F": [4, 31], "C": [4, 35]}},
+    {"code": "URINE_VMA", "name": "24-Hour Urine VMA", "dept": "Clinical Chemistry", "subGroup": "24-HOUR URINE", "method": "HPLC / Colorimetric", "type": "numeric", "unit": "mg/24h", "price": 350, "ref": {"M": [1.4, 6.5], "F": [1.4, 6.5], "C": [1.0, 5.0]}},
+    {"code": "PROT_ELEC", "name": "Serum Protein Electrophoresis (SPEP)", "dept": "Clinical Chemistry", "subGroup": "SPECIAL CHEMISTRY", "method": "Capillary Electrophoresis", "type": "qual", "unit": "", "price": 380, "options": ["Normal Pattern", "Polyclonal Gammopathy", "Monoclonal Band (M-Spike) Detected", "Nephrotic Pattern", "Acute Phase Pattern"], "normal": "Normal Pattern"},
+    {"code": "CERULO", "name": "Serum Ceruloplasmin", "dept": "Clinical Chemistry", "subGroup": "SPECIAL CHEMISTRY", "method": "Nephelometry", "type": "numeric", "unit": "mg/dL", "price": 280, "ref": {"M": [20, 60], "F": [20, 60], "C": [20, 60]}},
+    {"code": "TRANSF", "name": "Serum Transferrin", "dept": "Clinical Chemistry", "subGroup": "IRON STUDIES", "method": "Turbidimetry", "type": "numeric", "unit": "mg/dL", "price": 220, "ref": {"M": [200, 360], "F": [200, 360], "C": [200, 360]}},
+    {"code": "ADA", "name": "ADA (Adenosine Deaminase — Fluid / Serum)", "dept": "Clinical Chemistry", "subGroup": "SPECIAL CHEMISTRY", "method": "Enzymatic Kinetic", "type": "numeric", "unit": "U/L", "price": 320, "ref": {"M": [0, 30], "F": [0, 30], "C": [0, 30]}},
+    {"code": "DIGOX", "name": "Serum Digoxin Level (TDM)", "dept": "Clinical Chemistry", "subGroup": "DRUG MONITORING (TDM)", "method": "CLIA / CMIA", "type": "numeric", "unit": "ng/mL", "price": 320, "ref": {"M": [0.8, 2.0], "F": [0.8, 2.0], "C": [0.8, 2.0]}},
+    {"code": "VALPRO", "name": "Valproic Acid Level (Depakine TDM)", "dept": "Clinical Chemistry", "subGroup": "DRUG MONITORING (TDM)", "method": "CLIA / CMIA", "type": "numeric", "unit": "µg/mL", "price": 320, "ref": {"M": [50, 100], "F": [50, 100], "C": [50, 100]}},
+    {"code": "CARBAM", "name": "Carbamazepine Level (Tegretol TDM)", "dept": "Clinical Chemistry", "subGroup": "DRUG MONITORING (TDM)", "method": "CLIA / CMIA", "type": "numeric", "unit": "µg/mL", "price": 320, "ref": {"M": [4.0, 12.0], "F": [4.0, 12.0], "C": [4.0, 12.0]}},
+    {"code": "PHENYT", "name": "Phenytoin Level (Epanutin TDM)", "dept": "Clinical Chemistry", "subGroup": "DRUG MONITORING (TDM)", "method": "CLIA / CMIA", "type": "numeric", "unit": "µg/mL", "price": 320, "ref": {"M": [10.0, 20.0], "F": [10.0, 20.0], "C": [10.0, 20.0]}},
+    {"code": "LITHIUM", "name": "Serum Lithium Level (TDM)", "dept": "Clinical Chemistry", "subGroup": "DRUG MONITORING (TDM)", "method": "ISE / Colorimetric", "type": "numeric", "unit": "mmol/L", "price": 260, "ref": {"M": [0.6, 1.2], "F": [0.6, 1.2], "C": [0.6, 1.2]}},
+    {"code": "DRUG_SCR", "name": "Urine Drug of Abuse Screen (Multi-Panel)", "dept": "Clinical Chemistry", "subGroup": "TOXICOLOGY", "method": "Immunochromatography", "type": "qual", "unit": "", "price": 220, "options": ["Negative (All Panels)", "Positive — THC", "Positive — Tramadol", "Positive — Opiates", "Positive — Benzodiazepines", "Positive — Amphetamines", "Positive — Multiple"], "normal": "Negative (All Panels)"},
+    {"code": "CANNABIS", "name": "THC (Cannabis) in Urine", "dept": "Clinical Chemistry", "subGroup": "TOXICOLOGY", "method": "Rapid Immunoassay", "type": "qual", "unit": "", "price": 100, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "TRAMADOL", "name": "Tramadol in Urine", "dept": "Clinical Chemistry", "subGroup": "TOXICOLOGY", "method": "Rapid Immunoassay", "type": "qual", "unit": "", "price": 100, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "CALPROT", "name": "Fecal Calprotectin (Quantitative)", "dept": "Clinical Pathology", "subGroup": "STOOL SPECIAL", "method": "FIA / ELISA", "type": "numeric", "unit": "µg/g", "price": 550, "ref": {"M": [0, 50], "F": [0, 50], "C": [0, 50]}},
+    {"code": "ROTAVIR", "name": "Rotavirus Antigen (Stool)", "dept": "Clinical Pathology", "subGroup": "STOOL SPECIAL", "method": "Rapid Immunoassay", "type": "qual", "unit": "", "price": 180, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "ADENOV", "name": "Adenovirus Antigen (Stool)", "dept": "Clinical Pathology", "subGroup": "STOOL SPECIAL", "method": "Rapid Immunoassay", "type": "qual", "unit": "", "price": 180, "options": ["Negative", "Positive"], "normal": "Negative"},
+    {"code": "RED_SUB", "name": "Reducing Substances in Stool", "dept": "Clinical Pathology", "subGroup": "STOOL SPECIAL", "method": "Benedict / Clinitest", "type": "qual", "unit": "", "price": 90, "options": ["Negative", "Trace", "Positive (+1)", "Positive (+2)", "Positive (+3)"], "normal": "Negative"},
+    {"code": "STONE", "name": "Renal / Urinary Stone Chemical Analysis", "dept": "Clinical Pathology", "subGroup": "SPECIAL PATHOLOGY", "method": "Chemical / FTIR", "type": "qual", "unit": "", "price": 280, "options": ["Calcium Oxalate", "Uric Acid", "Calcium Phosphate", "Struvite (Triple Phosphate)", "Mixed (Ca Oxalate + Uric Acid)", "Cystine"], "normal": ""},
+    {"code": "CSF_EX", "name": "CSF Analysis (Physical, Chemical & Cytology)", "dept": "Clinical Pathology", "subGroup": "BODY FLUIDS", "method": "Biochemical & Microscopy", "type": "qual", "unit": "", "price": 260, "options": ["Clear, Normal Protein/Glucose, No Cells", "Turbid — Neutrophilic Pleocytosis (Bacterial)", "Lymphocytic Pleocytosis (Viral/TB)", "See Detailed Comment"], "normal": "Clear, Normal Protein/Glucose, No Cells"},
+    {"code": "ASCITIC", "name": "Ascitic Fluid Analysis (SAAG & Cytology)", "dept": "Clinical Pathology", "subGroup": "BODY FLUIDS", "method": "Biochemical & Microscopy", "type": "qual", "unit": "", "price": 260, "options": ["Transudate (High SAAG >= 1.1)", "Exudate (Low SAAG < 1.1)", "SBP Suspected (PMN >= 250/µL)", "See Detailed Comment"], "normal": ""},
+    {"code": "PLEURAL", "name": "Pleural Fluid Analysis (Light's Criteria)", "dept": "Clinical Pathology", "subGroup": "BODY FLUIDS", "method": "Biochemical & Microscopy", "type": "qual", "unit": "", "price": 260, "options": ["Transudate", "Exudate — Neutrophilic", "Exudate — Lymphocytic", "See Detailed Comment"], "normal": ""},
+    {"code": "SYNOV", "name": "Synovial Fluid Analysis (Crystals & Cells)", "dept": "Clinical Pathology", "subGroup": "BODY FLUIDS", "method": "Polarized Microscopy & Cell Count", "type": "qual", "unit": "", "price": 260, "options": ["Non-Inflammatory — No Crystals", "Inflammatory — MSU Crystals (Gout)", "Inflammatory — CPPD Crystals (Pseudogout)", "Septic Arthritis Suspected", "See Detailed Comment"], "normal": "Non-Inflammatory — No Crystals"}
   ];
 
   const BUNDLES = [
@@ -3827,6 +4028,13 @@ body.aahl-locked #aahlAuthGate{display:flex}
     {id:'TORCH', name:'TORCH IgG + IgM', sub:'Toxo, Rubella, CMV IgG & IgM', price:950, codes:['TOXO_G','TOXO_M','RUB_G','RUB_M','CMV_G','CMV_M']},
     {id:'ACR_P', name:'Albumin / Creatinine Ratio (ACR)', sub:'Urine Albumin + Urine Creat + ACR (mg Alb/g Creat)', price:220, codes:['MALB','UCREAT','ACR']},
     {id:'UPCR_P', name:'Protein / Creatinine Ratio (UPCR)', sub:'Urine Protein + Urine Creat + UPCR (mg Prot/g Creat)', price:160, codes:['UPROT','UCREAT','UPCR']}
+  ,
+    {"id": "PREMARITAL", "name": "Pre-Marital & Viral Screen", "sub": "CBC, ABO, HBsAg, HCV, HIV, VDRL, RBS", "codes": ["HB", "RBC", "HCT", "MCV", "MCH", "MCHC", "RDW", "PLT", "MPV", "WBC", "NEUT", "LYMPH", "MONO", "EOS", "BASO", "NRBC", "ABO", "HBSAG", "HCV", "HIV", "VDRL", "RBS"], "price": 650},
+    {"id": "HEP_B_P", "name": "Hepatitis B Complete Profile", "sub": "HBsAg, HBeAg, Anti-HBe, Anti-HBc IgM/Total, Anti-HBs", "codes": ["HBSAG", "HBEAG", "HBEAB", "HBC_M", "HBC_T", "HBSAB"], "price": 1150},
+    {"id": "ANTIPHOS", "name": "Antiphospholipid Profile", "sub": "Lupus Anticoagulant, ACLA IgG/IgM, B2GP IgG/IgM", "codes": ["LUPUS", "ACLA_G", "ACLA_M", "B2GP_G", "B2GP_M"], "price": 1350},
+    {"id": "CELIAC_P", "name": "Celiac Disease Profile", "sub": "Anti-tTG IgA, Anti-tTG IgG, Total IgA", "codes": ["TTG_A", "TTG_G", "IGA_TOT"], "price": 780},
+    {"id": "TORCH_FULL", "name": "TORCH Full (+ HSV 1 & 2)", "sub": "Toxo, Rubella, CMV, HSV-1, HSV-2 (IgG & IgM)", "codes": ["TOXO_G", "TOXO_M", "RUB_G", "RUB_M", "CMV_G", "CMV_M", "HSV1_G", "HSV1_M", "HSV2_G", "HSV2_M"], "price": 1600},
+    {"id": "VIRAL_4", "name": "Viral & Syphilis 4-Panel", "sub": "HBsAg, HCV, HIV Combo, VDRL", "codes": ["HBSAG", "HCV", "HIV", "VDRL"], "price": 480}
   ];
 
   const DEPT_REPORT_META = {
@@ -3911,7 +4119,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
 
   /* ==================== STATE ==================== */
   const DEFAULT_PARTNERS = [
-    {"id": "AL_RAHMA", "name": "الرحمة", "priceListName": "PRICE 2026", "phone": "", "prices": {"HB": 0, "RBC": 0, "HCT": 0, "MCV": 0, "MCH": 0, "MCHC": 0, "RDW": 0, "PLT": 0, "MPV": 0, "WBC": 0, "NEUT": 0, "LYMPH": 0, "MONO": 0, "EOS": 0, "BASO": 0, "NRBC": 0, "ESR1": 30, "ABO": 35, "ALT": 20, "AST": 20, "ALP": 20, "TBIL": 20, "DBIL": 20, "IBIL": 0, "TP": 25, "ALB": 20, "AGR": 0, "UREA": 20, "CREAT": 20, "URIC": 20, "FBS": 20, "PPBS": 20, "HBA1C": 40, "CHOL": 20, "TG": 20, "HDL": 35, "LDL": 35, "VLDL": 20, "ASOT": 50, "CRP": 55, "TSH": 40, "FT3": 40, "FT4": 40, "FSH": 50, "LH": 50, "E2": 80, "VITD": 240, "HBSAG": 70, "HCV": 70, "URINE": 20, "STOOL": 25, "PT": 35, "PTCON": 0, "INR": 0, "PTT": 35, "FE": 30, "TIBC": 80, "TSAT": 0, "FERR": 65, "NA": 25, "K": 25, "CA": 20, "CAION": 35, "MG": 30, "TROP": 240, "CKMB": 70, "SEMEN": 60, "GGT": 20, "LDH": 20, "AMY": 45, "LIP": 45, "GLOB": 0, "DERITIS": 0, "BUN": 0, "BUNCR": 0, "EGFR": 70, "MALB": 70, "UCREAT": 20, "ACR": 80, "CACORR": 0, "PHOS": 20, "NONHDL": 0, "CHOLHDL": 0, "INS": 110, "HOMAIR": 130, "DDIM": 130, "ESR2": 30, "RETIC": 50, "PRL": 50, "TEST": 75, "PROG": 50, "BHCG": 120, "AMH": 330, "CORT": 110, "PSA": 100, "FPSA": 100, "FPSAR": 0, "RF": 50, "B12": 200, "ANA": 170, "HPYL": 100, "HIV": 120, "MENTZ": 0, "FIBR": 110, "CL": 35, "HCO3": 100, "AGAP": 270, "OSMOL": 90, "LDLHDL": 0, "TGHDL": 0, "AFP": 100, "CEA": 90, "CA125": 115, "CA153": 115, "CA199": 115, "ATPO": 260, "ATG": 280, "PTH": 350, "DHEAS": 220, "SHBG": 590, "FAI": 270, "FOL": 350, "ZN": 110, "PCT": 600, "ACCP": 240, "CKTOT": 40, "CU": 90, "FTEST": 90, "GH": 120, "OHP17": 250, "CPEP": 120, "C3": 80, "C4": 80, "TOXO_G": 80, "TOXO_M": 80, "RUB_G": 95, "RUB_M": 95, "CMV_G": 90, "CMV_M": 90, "BRUC_G": 220, "BRUC_M": 220, "WIDAL": 60, "G6PD": 120, "MALARIA": 70, "LUPUS": 150, "PROTC": 350, "PROTS": 350, "ATIII": 250, "OCCULT": 50, "UCULT": 100, "BCULT": 220, "SCULT": 120, "PCULT": 130, "MCULT": 105, "SPCULT": 110, "TCULT": 100, "HVSCULT": 110, "SEMCULT": 110, "CSFCULT": 140, "EARCULT": 105, "FUNGCULT": 130, "ZNSTAIN": 60, "GRAMST": 50, "KOHMNT": 50, "INDINK": 60, "UPROT": 25, "UPCR": 70, "PCR_HCV": 200, "PCR_HBV": 250, "PCR_HIV": 300, "PCR_CMV": 300, "PCR_EBV": 300, "PCR_TB": 300, "PCR_HPV": 350, "PCR_COVID": 250, "PCR_HPYL": 200, "PCR_CHLAM": 280, "PCR_MTB": 320, "PCR_JAK2": 450, "PCR_BCR": 500}, "bundlePrices": {"CBC": 35, "LFT": 140, "KFT": 60, "LIPID": 120, "DIAB": 80, "THY": 120, "FERT": 180, "URINE": 20, "STOOL": 25, "COAG": 70, "IRON": 175, "ELEC": 135, "CARD": 350, "SEMEN": 60, "RENAL_ADV": 130, "PANCR": 90, "IR": 130, "PSA_P": 200, "TORCH": 450, "ACR_P": 80, "UPCR_P": 70}}
+    {"id": "AL_RAHMA", "name": "الرحمة", "priceListName": "PRICE 2026", "phone": "", "prices": {"HB": 0, "RBC": 0, "HCT": 0, "MCV": 0, "MCH": 0, "MCHC": 0, "RDW": 0, "PLT": 0, "MPV": 0, "WBC": 0, "NEUT": 0, "LYMPH": 0, "MONO": 0, "EOS": 0, "BASO": 0, "NRBC": 0, "ESR1": 30, "ABO": 35, "ALT": 20, "AST": 20, "ALP": 20, "TBIL": 20, "DBIL": 20, "IBIL": 0, "TP": 25, "ALB": 20, "AGR": 0, "UREA": 20, "CREAT": 20, "URIC": 20, "FBS": 20, "PPBS": 20, "HBA1C": 40, "CHOL": 20, "TG": 20, "HDL": 35, "LDL": 35, "VLDL": 20, "ASOT": 50, "CRP": 55, "TSH": 40, "FT3": 40, "FT4": 40, "FSH": 50, "LH": 50, "E2": 80, "VITD": 240, "HBSAG": 70, "HCV": 70, "URINE": 20, "STOOL": 25, "PT": 35, "PTCON": 0, "INR": 0, "PTT": 35, "FE": 30, "TIBC": 80, "TSAT": 0, "FERR": 65, "NA": 25, "K": 25, "CA": 20, "CAION": 35, "MG": 30, "TROP": 240, "CKMB": 70, "SEMEN": 60, "GGT": 20, "LDH": 20, "AMY": 45, "LIP": 45, "GLOB": 0, "DERITIS": 0, "BUN": 0, "BUNCR": 0, "EGFR": 70, "MALB": 70, "UCREAT": 20, "ACR": 80, "CACORR": 0, "PHOS": 20, "NONHDL": 0, "CHOLHDL": 0, "INS": 110, "HOMAIR": 130, "DDIM": 130, "ESR2": 30, "RETIC": 50, "PRL": 50, "TEST": 75, "PROG": 50, "BHCG": 120, "AMH": 330, "CORT": 110, "PSA": 100, "FPSA": 100, "FPSAR": 0, "RF": 50, "B12": 200, "ANA": 170, "HPYL": 100, "HIV": 120, "MENTZ": 0, "FIBR": 110, "CL": 35, "HCO3": 100, "AGAP": 270, "OSMOL": 90, "LDLHDL": 0, "TGHDL": 0, "AFP": 100, "CEA": 90, "CA125": 115, "CA153": 115, "CA199": 115, "ATPO": 260, "ATG": 280, "PTH": 350, "DHEAS": 220, "SHBG": 590, "FAI": 270, "FOL": 350, "ZN": 110, "PCT": 600, "ACCP": 240, "CKTOT": 40, "CU": 90, "FTEST": 90, "GH": 120, "OHP17": 250, "CPEP": 120, "C3": 80, "C4": 80, "TOXO_G": 80, "TOXO_M": 80, "RUB_G": 95, "RUB_M": 95, "CMV_G": 90, "CMV_M": 90, "BRUC_G": 220, "BRUC_M": 220, "WIDAL": 60, "G6PD": 120, "MALARIA": 70, "LUPUS": 150, "PROTC": 350, "PROTS": 350, "ATIII": 250, "OCCULT": 50, "UCULT": 100, "BCULT": 220, "SCULT": 120, "PCULT": 130, "MCULT": 105, "SPCULT": 110, "TCULT": 100, "HVSCULT": 110, "SEMCULT": 110, "CSFCULT": 140, "EARCULT": 105, "FUNGCULT": 130, "ZNSTAIN": 60, "GRAMST": 50, "KOHMNT": 50, "INDINK": 60, "UPROT": 25, "UPCR": 70, "PCR_HCV": 200, "PCR_HBV": 250, "PCR_HIV": 300, "PCR_CMV": 300, "PCR_EBV": 300, "PCR_TB": 300, "PCR_HPV": 350, "PCR_COVID": 250, "PCR_HPYL": 200, "PCR_CHLAM": 280, "PCR_MTB": 320, "PCR_JAK2": 450, "PCR_BCR": 500, "VDRL": 50, "RPR": 55, "TPHA": 95, "HBEAG": 110, "HBEAB": 110, "HBC_M": 120, "HBC_T": 110, "HBSAB": 110, "HAV_M": 120, "HAV_G": 115, "HEV_M": 160, "HSV1_G": 95, "HSV1_M": 95, "HSV2_G": 95, "HSV2_M": 95, "EBV_M": 125, "EBV_G": 125, "WNV_M": 800, "HPYL_AB": 60, "TYPH_M": 65, "TYPH_G": 65, "CHLAM_G": 110, "CHLAM_M": 110, "BILH_AB": 80, "AMOEBA_AB": 80, "FASCIOLA": 100, "HYDATID": 110, "MONOSPOT": 70, "IGE_TOT": 110, "IGG_TOT": 110, "IGM_TOT": 110, "IGA_TOT": 110, "ADS_DNA": 160, "ACLA_G": 130, "ACLA_M": 130, "B2GP_G": 145, "B2GP_M": 145, "CANCA": 170, "PANCA": 170, "AMA": 145, "ASMA": 145, "LKM1": 160, "TTG_A": 155, "TTG_G": 155, "ENA": 290, "ROSE_W": 55, "TT3": 40, "TT4": 40, "CORT_PM": 100, "ACTH": 170, "IGF1": 210, "CALCIT": 180, "ALDO": 210, "RENIN": 210, "PREG_U": 25, "PREG_S": 45, "INS_PP": 105, "CA724": 210, "HE4": 240, "TG_TM": 175, "BNP": 290, "TROP_T": 240, "BT": 25, "CT": 25, "COOMBS_D": 75, "COOMBS_I": 80, "HB_ELEC": 180, "SICKLE": 50, "OSM_FR": 80, "BLOOD_F": 70, "LE_CELL": 60, "FDP": 130, "FAC8": 290, "FAC9": 290, "HOMOCYS": 210, "RBS": 20, "OGTT_1H": 25, "OGTT_2H": 25, "FRUCT": 90, "AMMONIA": 120, "LACTATE": 120, "URINE_P24": 50, "URINE_CR24": 45, "CR_CLEAR": 65, "URINE_CA24": 55, "URINE_UA24": 55, "URINE_OX24": 120, "URINE_VMA": 170, "PROT_ELEC": 180, "CERULO": 130, "TRANSF": 100, "ADA": 150, "DIGOX": 150, "VALPRO": 150, "CARBAM": 150, "PHENYT": 150, "LITHIUM": 120, "DRUG_SCR": 100, "CANNABIS": 45, "TRAMADOL": 45, "CALPROT": 290, "ROTAVIR": 80, "ADENOV": 80, "RED_SUB": 40, "STONE": 130, "CSF_EX": 120, "ASCITIC": 120, "PLEURAL": 120, "SYNOV": 120}, "bundlePrices": {"CBC": 35, "LFT": 140, "KFT": 60, "LIPID": 120, "DIAB": 80, "THY": 120, "FERT": 180, "URINE": 20, "STOOL": 25, "COAG": 70, "IRON": 175, "ELEC": 135, "CARD": 350, "SEMEN": 60, "RENAL_ADV": 130, "PANCR": 90, "IR": 130, "PSA_P": 200, "TORCH": 450, "ACR_P": 80, "UPCR_P": 70, "PREMARITAL": 310, "HEP_B_P": 550, "ANTIPHOS": 650, "CELIAC_P": 390, "TORCH_FULL": 790, "VIRAL_4": 230}}
   ];
 
   let state = {
@@ -4701,6 +4909,7 @@ body.aahl-locked #aahlAuthGate{display:flex}
     }).join('');
 
     updateBillingSummary();
+    if(typeof renderSelectedTestChips === 'function') renderSelectedTestChips();
   }
 
   function updateBillingSummary(){
@@ -6948,7 +7157,264 @@ body.aahl-locked #aahlAuthGate{display:flex}
     document.getElementById('regPatientIdView').value = p.id;
     document.getElementById('patientSuggest').style.display = 'none';
   });
-  document.getElementById('catPickSearch').addEventListener('input', renderBundlesAndCatalogPicker);
+  /* ==================== SMART TEST TYPEAHEAD (1-LETTER INSTANT + ENTER TO ADD) ==================== */
+  const SMART_TEST_ALIASES = {
+    CBC: 'صورة دم كاملة سي بي سي انيميا',
+    URINE: 'بول تحليل بول يورن',
+    STOOL: 'براز تحليل براز ستول',
+    SEMEN: 'سائل منوي مني خصوبة',
+    VDRL: 'زهري زهرى في دي ار ال syphilis',
+    RPR: 'زهري syphilis',
+    TPHA: 'زهري syphilis',
+    HBSAG: 'فيروس بي التهاب كبدي ب',
+    HCV: 'فيروس سي التهاب كبدي ج',
+    HIV: 'ايدز اتش اي في نقص مناعة',
+    PCR_HCV: 'بي سي ار فيروس سي',
+    PCR_HBV: 'بي سي ار فيروس بي',
+    TSH: 'غدة درقية تي اس اتش',
+    THY: 'غدة درقية وظائف غدة',
+    LFT: 'وظائف كبد كبد',
+    KFT: 'وظائف كلى كلي كلى',
+    LIPID: 'دهون كوليسترول ثلاثية',
+    FBS: 'سكر صائم صايم',
+    PPBS: 'سكر فاطر بعد الاكل',
+    RBS: 'سكر عشوائي',
+    HBA1C: 'سكر تراكمي تراكمى',
+    VITD: 'فيتامين د دال',
+    B12: 'فيتامين ب 12',
+    FERR: 'مخزون حديد فيريتين',
+    FE: 'حديد في الدم',
+    CA: 'كالسيوم كلي',
+    CAION: 'كالسيوم متأين',
+    URIC: 'نقرس يوريك اسيد املاح',
+    BHCG: 'حمل رقمي بيتا',
+    PREG_U: 'اختبار حمل بول',
+    PREG_S: 'اختبار حمل دم',
+    HPYL: 'جرثومة معدة براز هيليكوباكتر',
+    HPYL_AB: 'جرثومة معدة دم',
+    RF: 'روماتويد معامل روماتويد',
+    ASOT: 'ميكروب سبحي اسوت',
+    CRP: 'التهاب سي ار بي',
+    ESR1: 'سرعة ترسيب',
+    ABO: 'فصيلة دم',
+    PT: 'سيولة بروثرومبين',
+    DDIM: 'دي دايمر جلطة تجلط',
+    UCULT: 'مزرعة بول',
+    SPCULT: 'مزرعة بلغم',
+    SCULT: 'مزرعة براز',
+    BCULT: 'مزرعة دم',
+    PCULT: 'مزرعة صديد',
+    ZNSTAIN: 'صبغة درن سل zn afb',
+    GRAMST: 'صبغة جرام',
+    ACR: 'زلال بول كرياتينين ميكروالبيومين',
+    CALPROT: 'كالبروتكتين التهاب قولون',
+    DRUG_SCR: 'مخدرات تحليل مخدرات',
+    CANNABIS: 'حشيش مخدرات',
+    TRAMADOL: 'ترامادول مخدرات'
+  };
+  let smartSuggestItems = [];
+  let smartSuggestIdx = 0;
+
+  function renderSelectedTestChips(){
+    const wrap = document.getElementById('selectedTestsChips');
+    if(!wrap) return;
+    const map = getCatalogMap();
+    const cbcB = BUNDLES.find(b => b.id === 'CBC');
+    const cbcSet = new Set(cbcB ? cbcB.codes : []);
+    const hasFullCbc = cbcB && cbcB.codes.every(c => ui.selectedCodes.has(c));
+    const chips = [];
+    if(hasFullCbc){
+      chips.push(`<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(14,159,142,.14);color:var(--teal-dark,#0f766e);border:1px solid rgba(14,159,142,.35);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700">🩸 CBC (16) <button type="button" data-rm-bundle="CBC" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:900;padding:0;line-height:1">×</button></span>`);
+    }
+    Array.from(ui.selectedCodes).forEach(code => {
+      if(hasFullCbc && cbcSet.has(code)) return;
+      const t = map[code];
+      if(!t) return;
+      chips.push(`<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(15,35,66,.08);color:var(--navy,#0f2342);border:1px solid rgba(15,35,66,.18);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700">${esc(t.code)} <span style="font-weight:500;opacity:.8">${esc(t.name.split('(')[0].trim().slice(0,22))}</span> <button type="button" data-rm-code="${esc(code)}" style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:900;padding:0;line-height:1">×</button></span>`);
+    });
+    wrap.innerHTML = chips.join('');
+  }
+
+  document.getElementById('selectedTestsChips')?.addEventListener('click', e => {
+    const rb = e.target.closest('[data-rm-bundle]');
+    if(rb){
+      const b = BUNDLES.find(x => x.id === rb.dataset.rmBundle);
+      if(b){ b.codes.forEach(c => ui.selectedCodes.delete(c)); ui.selectedBundles.delete(b.id); }
+      renderBundlesAndCatalogPicker();
+      renderSelectedTestChips();
+      return;
+    }
+    const rc = e.target.closest('[data-rm-code]');
+    if(rc){
+      ui.selectedCodes.delete(rc.dataset.rmCode);
+      renderBundlesAndCatalogPicker();
+      renderSelectedTestChips();
+    }
+  });
+
+  function buildSmartSuggestions(rawQ){
+    const q = (rawQ || '').trim().toLowerCase();
+    if(!q) return [];
+    const dept = document.getElementById('catPickDept')?.value || 'ALL';
+    const scored = [];
+
+    // 1. Score Bundles (including CBC)
+    (BUNDLES || []).forEach(b => {
+      const alias = (SMART_TEST_ALIASES[b.id] || '').toLowerCase();
+      const idL = b.id.toLowerCase();
+      const nameL = (b.name || '').toLowerCase();
+      const subL = (b.sub || '').toLowerCase();
+      let score = 0;
+      if(idL === q || nameL === q) score = 120;
+      else if(idL.startsWith(q) || nameL.startsWith(q)) score = 95;
+      else if(alias.includes(q)) score = 88;
+      else if(nameL.includes(q) || subL.includes(q)) score = 60;
+      if(score > 0){
+        const picked = b.codes.every(c => ui.selectedCodes.has(c));
+        scored.push({
+          kind: 'bundle',
+          id: b.id,
+          label: `📦 ${b.name} (${b.id})`,
+          sub: b.sub || '',
+          price: getEffectiveBundlePrice(b),
+          picked,
+          score
+        });
+      }
+    });
+
+    // 2. Score Individual Catalog Tests
+    const cbcB = BUNDLES.find(b => b.id === 'CBC');
+    const cbcSet = new Set(cbcB ? cbcB.codes : []);
+    (state.catalog || []).forEach(t => {
+      if(dept !== 'ALL' && t.dept !== dept) return;
+      const alias = (SMART_TEST_ALIASES[t.code] || '').toLowerCase();
+      const codeL = (t.code || '').toLowerCase();
+      const nameL = (t.name || '').toLowerCase();
+      const deptL = (t.dept || '').toLowerCase();
+      let score = 0;
+      if(codeL === q || nameL === q) score = 115;
+      else if(codeL.startsWith(q)) score = 92;
+      else if(nameL.startsWith(q)) score = 86;
+      else if(alias.includes(q)) score = 82;
+      else if(nameL.includes(q) || codeL.includes(q)) score = 55;
+      else if(deptL.includes(q)) score = 30;
+      if(score > 0){
+        if(cbcSet.has(t.code) && q.length < 2) score -= 25;
+        scored.push({
+          kind: 'test',
+          code: t.code,
+          label: `${t.name}`,
+          codeTag: t.code,
+          sub: t.dept || '',
+          price: getEffectiveTestPrice(t),
+          picked: ui.selectedCodes.has(t.code),
+          score
+        });
+      }
+    });
+
+    scored.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+    return scored.slice(0, 10);
+  }
+
+  function renderSmartSuggestDropdown(){
+    const box = document.getElementById('catSmartSuggest');
+    const inp = document.getElementById('catPickSearch');
+    if(!box || !inp) return;
+    smartSuggestItems = buildSmartSuggestions(inp.value);
+    if(!smartSuggestItems.length){
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    if(smartSuggestIdx >= smartSuggestItems.length) smartSuggestIdx = 0;
+    if(smartSuggestIdx < 0) smartSuggestIdx = smartSuggestItems.length - 1;
+    box.innerHTML = smartSuggestItems.map((it, i) => {
+      const active = i === smartSuggestIdx;
+      return `<div data-smart-idx="${i}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid rgba(148,163,184,.15);background:${active ? 'rgba(14,159,142,.14)' : 'transparent'}">
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:13px;color:var(--navy,#0f2342)">${esc(it.label)} ${it.codeTag ? `<span style="font-size:11px;color:var(--muted);font-family:monospace">(${esc(it.codeTag)})</span>` : ''} ${it.picked ? '<span style="font-size:10.5px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:999px;margin-right:4px">✓ مضاف</span>' : ''}</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(it.sub)} ${active ? ' · <b style="color:#0e9f8e">Enter للإضافة</b>' : ''}</div>
+        </div>
+        <strong style="font-size:12.5px;color:var(--teal-dark,#0f766e);white-space:nowrap">${it.price ? it.price + ' EGP' : 'Panel'}</strong>
+      </div>`;
+    }).join('');
+    box.style.display = 'block';
+  }
+
+  function applySmartSuggestItem(item){
+    if(!item) return;
+    if(item.kind === 'bundle'){
+      const b = BUNDLES.find(x => x.id === item.id);
+      if(b){
+        b.codes.forEach(c => ui.selectedCodes.add(c));
+        ui.selectedBundles.add(b.id);
+      }
+      if(typeof toast === 'function') toast(`تمت إضافة باقة: ${item.id}`);
+    }else{
+      ui.selectedCodes.add(item.code);
+      const tObj = getCatalogMap()[item.code];
+      if(tObj && Array.isArray(tObj.requires)){
+        tObj.requires.forEach(reqCode => ui.selectedCodes.add(reqCode));
+      }
+      if(item.code === 'PT'){ ui.selectedCodes.add('PTCON'); ui.selectedCodes.add('INR'); }
+      if(item.code === 'HBA1C'){ ui.selectedCodes.add('EAG'); }
+      if(typeof toast === 'function') toast(`تمت إضافة: ${item.label}`);
+    }
+    const inp = document.getElementById('catPickSearch');
+    if(inp){ inp.value = ''; inp.focus(); }
+    const box = document.getElementById('catSmartSuggest');
+    if(box) box.style.display = 'none';
+    smartSuggestItems = [];
+    smartSuggestIdx = 0;
+    renderBundlesAndCatalogPicker();
+    renderSelectedTestChips();
+  }
+
+  const _catSearchEl = document.getElementById('catPickSearch');
+  _catSearchEl.addEventListener('input', () => {
+    smartSuggestIdx = 0;
+    renderBundlesAndCatalogPicker();
+    renderSmartSuggestDropdown();
+  });
+  _catSearchEl.addEventListener('keydown', e => {
+    if(!smartSuggestItems.length && _catSearchEl.value.trim()){
+      smartSuggestItems = buildSmartSuggestions(_catSearchEl.value);
+    }
+    if(e.key === 'ArrowDown'){
+      if(!smartSuggestItems.length) return;
+      e.preventDefault();
+      smartSuggestIdx = (smartSuggestIdx + 1) % smartSuggestItems.length;
+      renderSmartSuggestDropdown();
+    }else if(e.key === 'ArrowUp'){
+      if(!smartSuggestItems.length) return;
+      e.preventDefault();
+      smartSuggestIdx = (smartSuggestIdx - 1 + smartSuggestItems.length) % smartSuggestItems.length;
+      renderSmartSuggestDropdown();
+    }else if(e.key === 'Enter'){
+      if(smartSuggestItems.length){
+        e.preventDefault();
+        applySmartSuggestItem(smartSuggestItems[smartSuggestIdx] || smartSuggestItems[0]);
+      }
+    }else if(e.key === 'Escape'){
+      const box = document.getElementById('catSmartSuggest');
+      if(box) box.style.display = 'none';
+    }
+  });
+  document.getElementById('catSmartSuggest')?.addEventListener('mousedown', e => {
+    const row = e.target.closest('[data-smart-idx]');
+    if(!row) return;
+    e.preventDefault();
+    const idx = parseInt(row.dataset.smartIdx, 10);
+    applySmartSuggestItem(smartSuggestItems[idx]);
+  });
+  document.addEventListener('click', e => {
+    if(!e.target.closest('#catPickSearch') && !e.target.closest('#catSmartSuggest')){
+      const box = document.getElementById('catSmartSuggest');
+      if(box) box.style.display = 'none';
+    }
+  });
   document.getElementById('catPickDept').addEventListener('change', renderBundlesAndCatalogPicker);
   document.getElementById('regDiscount').addEventListener('input', updateBillingSummary);
   document.getElementById('regPaid').addEventListener('input', updateBillingSummary);
@@ -8737,24 +9203,31 @@ body.aahl-locked #aahlAuthGate{display:flex}
       const bcPane = document.getElementById('l2lPartnerBlockchain');
       const rhPane = document.getElementById('l2lPartnerElrahma');
       const bcTabs = document.getElementById('bcSubTabs');
-      if(bcPane) bcPane.style.display = (l2lPartner === 'blockchain') ? 'block' : 'none';
-      if(rhPane) rhPane.style.display = (l2lPartner === 'elrahma') ? 'block' : 'none';
-      if(bcTabs) bcTabs.style.display = (l2lPartner === 'blockchain') ? 'flex' : 'none';
+      const isBc = (l2lPartner === 'blockchain');
+      if(typeof setActiveDynamicPartner === 'function' && !isBc){
+        setActiveDynamicPartner(l2lPartner === 'elrahma' ? 'AL_RAHMA' : l2lPartner);
+      }
+      const curP = (!isBc && typeof getActiveL2LPartner === 'function') ? getActiveL2LPartner() : null;
+      const curPName = (curP && curP.name) || 'الرحمة';
+      const curPMode = (curP && curP.billingMode === 'claims') ? 'مطالبات مجمّعة' : 'حساب يومي فوري — اليوم بيومه';
+      if(bcPane) bcPane.style.display = isBc ? 'block' : 'none';
+      if(rhPane) rhPane.style.display = isBc ? 'none' : 'block';
+      if(bcTabs) bcTabs.style.display = isBc ? 'flex' : 'none';
       const titleEl = document.getElementById('topbarTitle');
       if(titleEl){
-        titleEl.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab → Blockchain Medical Lab' : 'Lab to Lab → الرحمة';
+        titleEl.textContent = isBc ? 'Lab to Lab → Blockchain Medical Lab' : ('Lab to Lab → ' + curPName);
       }
       const hIcon = document.getElementById('l2lHeroIcon');
       const hName = document.getElementById('l2lHeroName');
       const hSub  = document.getElementById('l2lHeroSub');
-      if(hIcon) hIcon.textContent = l2lPartner === 'blockchain' ? '🧬' : '🏥';
-      if(hName) hName.textContent = l2lPartner === 'blockchain' ? 'Lab to Lab — Blockchain Medical Lab' : 'Lab to Lab — الرحمة (PRICE 2026)';
-      if(hSub)  hSub.textContent  = l2lPartner === 'blockchain'
+      if(hIcon) hIcon.textContent = isBc ? '🧬' : '🏥';
+      if(hName) hName.textContent = isBc ? 'Lab to Lab — Blockchain Medical Lab' : (`Lab to Lab — ${curPName} (${curP && curP.priceListName ? curP.priceListName : 'PRICE 2026'})`);
+      if(hSub)  hSub.textContent  = isBc
         ? 'إدخال سريع بالـ Enter · استيراد ريكوست PDF/صورة · تقارير A4 مخصصة ومطالبات مالية تلقائية'
-        : 'مربوط تلقائياً بجميع الزيارات المسجلة باسم شريك «الرحمة» في برنامج المعمل — متابعة النتائج وبوابة الرحمة والأسعار والمطالبات';
-      if(l2lPartner === 'blockchain'){
+        : `نظام المحاسبة: ${curPMode} · مربوط تلقائياً بزيارات «${curPName}» مع بوابة نتائج مستقلة وقائمة أسعار خاصة`;
+      if(isBc){
         bcRenderAll();
-      }else if(l2lPartner === 'elrahma'){
+      }else{
         if(typeof rhRenderVisits === 'function') rhRenderVisits();
       }
     }
@@ -11225,8 +11698,682 @@ body.aahl-locked #aahlAuthGate{display:flex}
       document.getElementById('rhPriceModal').style.display = 'none';
     });
 
-    // Update sidebar badges on boot so Elrahma count appears immediately
-    setTimeout(() => { try{ updateL2LBadges(); }catch(e){} }, 350);
+
+    /* ==================== DYNAMIC LAB-TO-LAB PARTNERS + DAILY INSTANT SETTLEMENT (اليوم بيومه) ==================== */
+    let activeDynamicPartnerId = 'AL_RAHMA';
+    let rhFilterMode = 'today'; // 'today' | 'yesterday' | 'unpaid' | 'all' | 'date'
+
+    function todayISO(){
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function yesterdayISO(){
+      const d = new Date(Date.now() - 86400000);
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+
+    function setActiveDynamicPartner(pid){
+      activeDynamicPartnerId = pid || 'AL_RAHMA';
+    }
+
+    function getActiveL2LPartner(){
+      const list = (state && Array.isArray(state.partners)) ? state.partners : [];
+      return list.find(p => p.id === activeDynamicPartnerId)
+        || list.find(p => p.id === 'AL_RAHMA')
+        || list[0]
+        || null;
+    }
+
+    function isVisitForPartner(v, partnerId){
+      if(!v) return false;
+      const pid = partnerId || activeDynamicPartnerId || 'AL_RAHMA';
+      if(pid === 'AL_RAHMA') return isElrahmaVisit(v);
+      return v.partnerId === pid;
+    }
+
+    function getPartnerFirebaseUrl(partner){
+      if(!partner || partner.id === 'AL_RAHMA') return RH_FIREBASE_URL;
+      const slug = String(partner.id || 'partner').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
+      return 'https://firestore.googleapis.com/v1/projects/aahl-lab/databases/(default)/documents/lis_labs/aahl-lab-v1/lab_to_lab/partner_' + slug;
+    }
+
+    function getPartnerPortalUrl(partner){
+      let base = '';
+      try{
+        if(location.protocol === 'http:' || location.protocol === 'https:'){
+          base = location.origin + location.pathname.replace(/[^/]*$/, '');
+        }
+      }catch(e){}
+      if(!partner || partner.id === 'AL_RAHMA') return base + 'r.html';
+      return base + 'p.html?lab=' + encodeURIComponent(partner.id);
+    }
+
+    function getPartnerPin(partner){
+      if(!partner || partner.id === 'AL_RAHMA') return getElrahmaPortalPin();
+      return String(partner.portalPin || '2028').trim() || '2028';
+    }
+
+    function renderDynamicL2LNav(){
+      const subWrap = document.getElementById('l2lDynamicPartnersSub');
+      const tabWrap = document.getElementById('l2lDynamicPartnersTabs');
+      const customPartners = (state && Array.isArray(state.partners) ? state.partners : []).filter(p => p && p.id !== 'AL_RAHMA');
+
+      if(subWrap){
+        subWrap.innerHTML = customPartners.map(p => {
+          const cnt = (state.visits || []).filter(v => v.partnerId === p.id).length;
+          const act = (l2lPartner === p.id) ? ' active' : '';
+          return `<button type="button" class="sb-item${act}" data-l2l-partner="${bcEsc(p.id)}" title="${bcEsc(p.name)}">
+            <span class="sb-text">🏥 ${bcEsc(p.name)}</span>
+            <span class="sb-count" style="background:#0284c7;color:#fff">${cnt}</span>
+          </button>`;
+        }).join('');
+      }
+
+      if(tabWrap){
+        tabWrap.innerHTML = customPartners.map(p => {
+          const act = (l2lPartner === p.id) ? ' active' : '';
+          return `<button type="button" class="l2l-ptab${act}" data-l2l-switch="${bcEsc(p.id)}">🏥 ${bcEsc(p.name)}</button>`;
+        }).join('');
+      }
+
+      // Refresh New Visit partner dropdown if present
+      if(typeof populatePartnerDropdown === 'function'){
+        try{ populatePartnerDropdown(); }catch(e){}
+      }else{
+        const sel = document.getElementById('regPartnerId');
+        if(sel && state && Array.isArray(state.partners)){
+          const curVal = sel.value;
+          sel.innerHTML = state.partners.map(p => `<option value="${bcEsc(p.id)}">${bcEsc(p.name)} (${bcEsc(p.priceListName || 'PRICE 2026')})</option>`).join('');
+          if(curVal && state.partners.some(p => p.id === curVal)) sel.value = curVal;
+        }
+      }
+    }
+
+    // Event delegation for dynamically created switcher tabs
+    document.getElementById('l2lHeroPartnersBar')?.addEventListener('click', e => {
+      const sw = e.target.closest('[data-l2l-switch]');
+      if(sw) openL2LPartner(sw.dataset.l2lSwitch);
+    });
+
+    // Open Add New Partner Modal
+    function openAddPartnerModal(){
+      const n = document.getElementById('newPName');
+      const pin = document.getElementById('newPPin');
+      const ph = document.getElementById('newPPhone');
+      if(n) n.value = '';
+      if(pin) pin.value = String(2028 + ((state.partners || []).length));
+      if(ph) ph.value = '';
+      document.getElementById('addPartnerModal').style.display = 'flex';
+      setTimeout(() => { if(n) n.focus(); }, 60);
+    }
+    document.getElementById('btnAddL2LPartner')?.addEventListener('click', openAddPartnerModal);
+    document.getElementById('btnAddL2LPartnerHero')?.addEventListener('click', openAddPartnerModal);
+    document.getElementById('addPartnerClose')?.addEventListener('click', () => {
+      document.getElementById('addPartnerModal').style.display = 'none';
+    });
+
+    document.getElementById('saveNewPartnerBtn')?.addEventListener('click', async () => {
+      const name = (document.getElementById('newPName')?.value || '').trim();
+      if(!name){
+        if(typeof toast === 'function') toast('اكتب اسم المعمل الشريك أولاً');
+        return;
+      }
+      const billingMode = document.getElementById('newPBilling')?.value || 'daily';
+      const portalPin = (document.getElementById('newPPin')?.value || '').trim() || '2028';
+      const base = document.getElementById('newPPriceBase')?.value || 'rahma';
+      const disc = Math.max(0, Math.min(80, parseFloat(document.getElementById('newPDisc')?.value || '30') || 0));
+      const phone = (document.getElementById('newPPhone')?.value || '').trim();
+
+      const slugBase = 'LAB_' + Date.now().toString(36).toUpperCase();
+      const rhRef = (state.partners || []).find(p => p.id === 'AL_RAHMA') || DEFAULT_PARTNERS[0];
+      const prices = {};
+      const bundlePrices = {};
+
+      if(base === 'rahma' && rhRef){
+        Object.assign(prices, rhRef.prices || {});
+        Object.assign(bundlePrices, rhRef.bundlePrices || {});
+      }else{
+        const mult = base === 'discount' ? (1 - disc / 100) : 1;
+        (state.catalog || []).forEach(t => {
+          prices[t.code] = Math.round((t.price || 0) * mult);
+        });
+        (BUNDLES || []).forEach(b => {
+          bundlePrices[b.id] = Math.round((b.price || 0) * mult);
+        });
+      }
+
+      const newPartner = {
+        id: slugBase,
+        name,
+        priceListName: base === 'rahma' ? 'PRICE 2026' : (base === 'discount' ? `خصم ${disc}%` : 'Standard'),
+        billingMode,
+        portalPin,
+        phone,
+        prices,
+        bundlePrices
+      };
+
+      state.partners = state.partners || [];
+      state.partners.push(newPartner);
+      saveState();
+      renderDynamicL2LNav();
+      document.getElementById('addPartnerModal').style.display = 'none';
+      openL2LPartner(newPartner.id);
+      await partnerPushToFirebase(newPartner.id, true, true);
+      if(typeof toast === 'function') toast(`تم إنشاء شريك «${name}» وتفعيل بوابته بنجاح!`);
+    });
+
+    // Override getElrahmaPartner so price modal works for ANY active partner
+    getElrahmaPartner = function(){ return getActiveL2LPartner(); };
+
+    // Daily filter mode buttons
+    function setRhFilterMode(mode, customDate){
+      rhFilterMode = mode || 'today';
+      const dateEl = document.getElementById('rhDayDate');
+      if(mode === 'today' && dateEl) dateEl.value = todayISO();
+      else if(mode === 'yesterday' && dateEl) dateEl.value = yesterdayISO();
+      else if(mode === 'date' && customDate && dateEl) dateEl.value = customDate;
+
+      document.querySelectorAll('[data-rh-mode]').forEach(btn => {
+        const isAct = btn.dataset.rhMode === rhFilterMode;
+        btn.classList.toggle('teal', isAct);
+        btn.classList.toggle('sec', !isAct);
+      });
+      rhRenderVisits();
+    }
+
+    document.querySelectorAll('[data-rh-mode]').forEach(btn => {
+      btn.addEventListener('click', () => setRhFilterMode(btn.dataset.rhMode));
+    });
+    document.getElementById('rhDayDate')?.addEventListener('change', e => {
+      if(e.target.value) setRhFilterMode('date', e.target.value);
+    });
+
+    function getPartnerVisitsAll(pid){
+      return (state && Array.isArray(state.visits) ? state.visits : [])
+        .filter(v => isVisitForPartner(v, pid))
+        .sort((a, b) => String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')));
+    }
+
+    function getActivePartnerVisitsFiltered(){
+      const q = (document.getElementById('rhSearch')?.value || '').trim().toLowerCase();
+      const st = (document.getElementById('rhStatus')?.value || 'all');
+      const dayVal = (document.getElementById('rhDayDate')?.value || todayISO()).trim();
+      const map = getCatalogMap();
+
+      return getPartnerVisitsAll(activeDynamicPartnerId).filter(v => {
+        const vDay = String(v.date || v.createdAt || '').slice(0, 10);
+        const net = Number(v.netTotal ?? v.total ?? 0);
+        const paid = Number(v.paid ?? 0);
+        const due = Math.max(0, net - paid);
+
+        if(rhFilterMode === 'today' && vDay !== todayISO()) return false;
+        if(rhFilterMode === 'yesterday' && vDay !== yesterdayISO()) return false;
+        if(rhFilterMode === 'date' && dayVal && vDay !== dayVal) return false;
+        if(rhFilterMode === 'unpaid' && due <= 0) return false;
+
+        const isDone = (v.status === 'verified' || v.status === 'completed' || v.status === 'printed');
+        if(st === 'completed' && !isDone) return false;
+        if(st === 'pending' && isDone) return false;
+
+        if(!q) return true;
+        const pat = getPatient(v.patientId);
+        const testsStr = (v.tests || []).map(c => (map[c] && map[c].name) || c).join(' ').toLowerCase();
+        return (pat && (pat.name || '').toLowerCase().includes(q))
+          || (v.id || '').toLowerCase().includes(q)
+          || testsStr.includes(q);
+      });
+    }
+
+    // Override rhRenderVisits with Daily Instant Settlement UI (اليوم بيومه)
+    rhRenderVisits = function(){
+      const wrap = document.getElementById('rhVisitsWrap');
+      const kpiRow = document.getElementById('rhKpiRow');
+      const ledgerWrap = document.getElementById('rhDailyLedgerWrap');
+      if(!wrap) return;
+
+      const partner = getActiveL2LPartner();
+      const pName = (partner && partner.name) || 'الرحمة';
+      const isDaily = !(partner && partner.billingMode === 'claims');
+
+      const tEl = document.getElementById('rhPaneTitle');
+      const sEl = document.getElementById('rhPaneSub');
+      if(tEl) tEl.textContent = isDaily ? `🏥 ${pName} — حساب يومي فوري (اليوم بيومه)` : `🏥 ${pName} — Lab to Lab (مطالبات مجمّعة)`;
+      if(sEl) sEl.textContent = isDaily
+        ? `كل زيارة باسم «${pName}» تظهر هنا لتسوية حساب اليوم فوراً (كاش/انستاباي) ومزامنة النتائج الجاهزة مع البوابة.`
+        : `كل زيارة باسم «${pName}» تظهر هنا لمتابعة النتائج والمزامنة مع البوابة وطباعة المطالبات.`;
+
+      const dateInp = document.getElementById('rhDayDate');
+      if(dateInp && !dateInp.value) dateInp.value = todayISO();
+
+      const list = getActivePartnerVisitsFiltered();
+      const map = getCatalogMap();
+      let doneCnt = 0, totalAmt = 0, paidAmt = 0, dueAmt = 0;
+      list.forEach(v => {
+        const isDone = (v.status === 'verified' || v.status === 'completed' || v.status === 'printed');
+        if(isDone) doneCnt++;
+        const net = Number(v.netTotal ?? v.total ?? 0);
+        const paid = Number(v.paid ?? 0);
+        totalAmt += net;
+        paidAmt += Math.min(net, paid);
+        dueAmt += Math.max(0, net - paid);
+      });
+
+      const modeLabel = rhFilterMode === 'today' ? 'اليوم' : rhFilterMode === 'yesterday' ? 'أمس' : rhFilterMode === 'unpaid' ? 'غير المسدد' : rhFilterMode === 'date' ? (dateInp ? dateInp.value : '') : 'كل الأيام';
+
+      if(kpiRow){
+        kpiRow.innerHTML =
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">حالات (${bcEsc(modeLabel)})</div><div style="font-size:22px;font-weight:900;color:#2dd4bf">${list.length} <span style="font-size:12px;color:#4ade80;font-weight:700">(${doneCnt} جاهزة)</span></div></div>` +
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">الإجمالي المطلوب</div><div style="font-size:22px;font-weight:900;color:#f8fafc">${totalAmt.toLocaleString('en-US')} <span style="font-size:12px">ج.م</span></div></div>` +
+          `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">المدفوع فوراً</div><div style="font-size:22px;font-weight:900;color:#4ade80">${paidAmt.toLocaleString('en-US')} <span style="font-size:12px">ج.م</span></div></div>` +
+          `<div style="background:#0f172a;border:1px solid ${dueAmt > 0 ? '#f59e0b' : '#10b981'};border-radius:12px;padding:12px"><div style="font-size:11.5px;color:#94a3b8;font-weight:700">المتبقي (لم يُسدّد)</div><div style="font-size:22px;font-weight:900;color:${dueAmt > 0 ? '#fbbf24' : '#4ade80'}">${dueAmt > 0 ? (dueAmt.toLocaleString('en-US') + ' ج.م') : '✅ خالص'}</div></div>`;
+      }
+
+      if(!list.length){
+        wrap.innerHTML = `<div style="text-align:center;padding:24px;color:#94a3b8;border:1px dashed #334155;border-radius:12px">لا توجد زيارات لشريك «${bcEsc(pName)}» في (${bcEsc(modeLabel)}).<br><small>اضغط <b>كل الأيام</b> أو اختر تاريخاً آخر من دفتر الأيام بالأسفل.</small></div>`;
+      }else{
+        wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
+          <thead><tr style="background:#0f172a;color:#94a3b8">
+            <th style="padding:9px;text-align:right;border-bottom:1px solid #1e293b">التاريخ</th>
+            <th style="padding:9px;text-align:right;border-bottom:1px solid #1e293b">المريض</th>
+            <th style="padding:9px;text-align:right;border-bottom:1px solid #1e293b">التحاليل</th>
+            <th style="padding:9px;text-align:center;border-bottom:1px solid #1e293b">النتائج</th>
+            <th style="padding:9px;text-align:center;border-bottom:1px solid #1e293b">الحساب الفوري</th>
+            <th style="padding:9px;text-align:center;border-bottom:1px solid #1e293b">إجراءات</th>
+          </tr></thead>
+          <tbody>` + list.map(v => {
+            const pat = getPatient(v.patientId) || {};
+            const vDay = String(v.date || v.createdAt || '').slice(0, 10);
+            const tNames = (v.tests || []).slice(0, 4).map(c => (map[c] && map[c].code) || c).join(', ') + ((v.tests || []).length > 4 ? ` (+${v.tests.length - 4})` : '');
+            const resCnt = Object.keys(v.results || {}).filter(k => !k.endsWith('__num') && String(v.results[k] || '').trim() !== '').length;
+            const net = Number(v.netTotal ?? v.total ?? 0);
+            const paid = Number(v.paid ?? 0);
+            const due = Math.max(0, net - paid);
+            const payBadge = due <= 0
+              ? `<span style="background:rgba(16,185,129,.18);color:#4ade80;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">✅ مدفوع (${net} ج.م)</span>`
+              : (paid > 0
+                ? `<span style="background:rgba(245,158,11,.18);color:#fbbf24;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">دفع ${paid} · متبقي ${due} ج.م</span>`
+                : `<span style="background:rgba(239,68,68,.18);color:#f87171;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">⏳ غير مدفوع (${net} ج.م)</span>`);
+
+            return `<tr style="border-bottom:1px solid #1e293b">
+              <td style="padding:8px 9px;color:#94a3b8;font-family:monospace;font-size:11.5px">${bcEsc(vDay)}</td>
+              <td style="padding:8px 9px;color:#f8fafc;font-weight:700">${bcEsc(pat.name || '—')}<div style="font-size:10.5px;color:#64748b;font-family:monospace">${bcEsc(v.id)}</div></td>
+              <td style="padding:8px 9px;color:#cbd5e1;font-size:12px">${bcEsc(tNames)}</td>
+              <td style="padding:8px 9px;text-align:center"><span style="background:${resCnt > 0 ? 'rgba(14,159,142,.18)' : 'rgba(148,163,184,.12)'};color:${resCnt > 0 ? '#2dd4bf' : '#94a3b8'};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">${resCnt > 0 ? `✅ ${resCnt} نتيجة` : 'قيد العمل'}</span></td>
+              <td style="padding:8px 9px;text-align:center">${payBadge}</td>
+              <td style="padding:8px 9px;text-align:center;white-space:nowrap">
+                ${due > 0 ? `<button type="button" class="bc-btn mini" data-rh-pay="${bcEsc(v.id)}" style="background:#059669;color:#fff;margin-left:4px" title="تسديد كامل المبلغ فوراً">💵 تسديد</button>` : ''}
+                <button type="button" class="bc-btn mini sec" data-rh-editpay="${bcEsc(v.id)}" style="margin-left:4px" title="تعديل المبلغ المدفوع">✏️</button>
+                <button type="button" class="bc-btn mini teal" data-rh-bench="${bcEsc(v.id)}" style="margin-left:4px">🧪 نتائج</button>
+                <button type="button" class="bc-btn mini sec" data-rh-rep="${bcEsc(v.id)}">📄 تقرير</button>
+              </td>
+            </tr>`;
+          }).join('') + `</tbody></table>`;
+      }
+
+      // Render Day-by-Day Ledger Summary
+      if(ledgerWrap){
+        const allP = getPartnerVisitsAll(activeDynamicPartnerId);
+        const byDay = new Map();
+        allP.forEach(v => {
+          const d = String(v.date || v.createdAt || '').slice(0, 10) || '—';
+          if(!byDay.has(d)) byDay.set(d, { day: d, count: 0, net: 0, paid: 0, due: 0 });
+          const g = byDay.get(d);
+          const n = Number(v.netTotal ?? v.total ?? 0);
+          const p = Number(v.paid ?? 0);
+          g.count++;
+          g.net += n;
+          g.paid += Math.min(n, p);
+          g.due += Math.max(0, n - p);
+        });
+        const daysArr = Array.from(byDay.values()).sort((a, b) => b.day.localeCompare(a.day)).slice(0, 30);
+        const unpaidDays = daysArr.filter(x => x.due > 0).length;
+        const ub = document.getElementById('rhUnpaidDaysBadge');
+        if(ub) ub.innerHTML = unpaidDays > 0
+          ? `<span style="color:#fbbf24;font-weight:800">⚠️ يوجد ${unpaidDays} يوم به رصيد غير مسدد</span>`
+          : `<span style="color:#4ade80;font-weight:800">✅ جميع الأيام مسددة بالكامل</span>`;
+
+        if(!daysArr.length){
+          ledgerWrap.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px">لا توجد أيام مسجلة بعد.</div>';
+        }else{
+          ledgerWrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead><tr style="background:#070d19;color:#94a3b8">
+              <th style="padding:7px 9px;text-align:right">اليوم</th>
+              <th style="padding:7px 9px;text-align:center">الحالات</th>
+              <th style="padding:7px 9px;text-align:center">إجمالي اليوم</th>
+              <th style="padding:7px 9px;text-align:center">المدفوع</th>
+              <th style="padding:7px 9px;text-align:center">المتبقي</th>
+              <th style="padding:7px 9px;text-align:center">الحالة</th>
+              <th style="padding:7px 9px;text-align:center">عرض</th>
+            </tr></thead>
+            <tbody>` + daysArr.map(d => `<tr style="border-top:1px solid #1e293b">
+              <td style="padding:7px 9px;font-family:monospace;color:#f8fafc;font-weight:700">${bcEsc(d.day)}</td>
+              <td style="padding:7px 9px;text-align:center;color:#cbd5e1">${d.count}</td>
+              <td style="padding:7px 9px;text-align:center;color:#f8fafc;font-weight:700">${d.net.toLocaleString('en-US')} ج.م</td>
+              <td style="padding:7px 9px;text-align:center;color:#4ade80;font-weight:700">${d.paid.toLocaleString('en-US')} ج.م</td>
+              <td style="padding:7px 9px;text-align:center;color:${d.due > 0 ? '#fbbf24' : '#4ade80'};font-weight:800">${d.due.toLocaleString('en-US')} ج.م</td>
+              <td style="padding:7px 9px;text-align:center">${d.due <= 0 ? '<span style="color:#4ade80;font-weight:800">✅ خالص</span>' : '<span style="color:#fbbf24;font-weight:800">⏳ متبقي</span>'}</td>
+              <td style="padding:7px 9px;text-align:center"><button type="button" class="bc-btn mini sec" data-rh-openday="${bcEsc(d.day)}">فتح اليوم</button></td>
+            </tr>`).join('') + `</tbody></table>`;
+        }
+      }
+    };
+
+    // Instant Per-Visit Payment, Edit Paid, Open Day, & Batch Settle Today
+    document.addEventListener('click', e => {
+      const payBtn = e.target.closest('[data-rh-pay]');
+      if(payBtn){
+        const v = (state.visits || []).find(x => x.id === payBtn.dataset.rhPay);
+        if(v){
+          const net = Number(v.netTotal ?? v.total ?? 0);
+          v.paid = net;
+          v.paymentMethod = document.getElementById('rhPayMethodBatch')?.value || 'Cash';
+          v.paidAt = new Date().toISOString();
+          saveState();
+          rhRenderVisits();
+          if(typeof toast === 'function') toast(`تم التسديد الفوري (${net} ج.م — ${v.paymentMethod})`);
+        }
+        return;
+      }
+      const edBtn = e.target.closest('[data-rh-editpay]');
+      if(edBtn){
+        const v = (state.visits || []).find(x => x.id === edBtn.dataset.rhEditpay);
+        if(v){
+          const net = Number(v.netTotal ?? v.total ?? 0);
+          const ans = prompt(`تعديل المبلغ المدفوع لهذه الحالة (الإجمالي: ${net} ج.م):`, String(v.paid ?? 0));
+          if(ans !== null){
+            const num = Math.max(0, Math.min(net, parseFloat(ans) || 0));
+            v.paid = num;
+            v.paymentMethod = document.getElementById('rhPayMethodBatch')?.value || v.paymentMethod || 'Cash';
+            saveState();
+            rhRenderVisits();
+            if(typeof toast === 'function') toast(`تم تحديث المدفوع إلى ${num} ج.م`);
+          }
+        }
+        return;
+      }
+      const odBtn = e.target.closest('[data-rh-openday]');
+      if(odBtn){
+        setRhFilterMode('date', odBtn.dataset.rhOpenday);
+      }
+    });
+
+    document.getElementById('rhBtnSettleDay')?.addEventListener('click', () => {
+      const list = getActivePartnerVisitsFiltered();
+      const unpaid = list.filter(v => Math.max(0, Number(v.netTotal ?? v.total ?? 0) - Number(v.paid ?? 0)) > 0);
+      if(!unpaid.length){
+        if(typeof toast === 'function') toast('كل الحالات المعروضة مسددة بالفعل ✅');
+        return;
+      }
+      const method = document.getElementById('rhPayMethodBatch')?.value || 'Cash';
+      const totalDue = unpaid.reduce((a, v) => a + Math.max(0, Number(v.netTotal ?? v.total ?? 0) - Number(v.paid ?? 0)), 0);
+      if(!confirm(`تأكيد تسديد ${unpaid.length} حالة بإجمالي ${totalDue.toLocaleString('en-US')} ج.م (${method})؟`)) return;
+      const nowIso = new Date().toISOString();
+      unpaid.forEach(v => {
+        v.paid = Number(v.netTotal ?? v.total ?? 0);
+        v.paymentMethod = method;
+        v.paidAt = nowIso;
+      });
+      saveState();
+      rhRenderVisits();
+      if(typeof toast === 'function') toast(`تم تسديد ${unpaid.length} حالة بنجاح (${totalDue.toLocaleString('en-US')} ج.م)`);
+    });
+
+    // Update New Visit button to pre-select the active dynamic partner (and default to Cash for daily partners!)
+    const _rhNewBtn = document.getElementById('rhBtnNewVisit');
+    if(_rhNewBtn){
+      const _clone = _rhNewBtn.cloneNode(true);
+      _rhNewBtn.parentNode.replaceChild(_clone, _rhNewBtn);
+      _clone.addEventListener('click', () => {
+        const p = getActiveL2LPartner();
+        switchView('register');
+        renderDynamicL2LNav();
+        const modeSel = document.getElementById('regPricingMode');
+        if(modeSel){ modeSel.value = 'l2l'; modeSel.dispatchEvent(new Event('change')); }
+        const pSel = document.getElementById('regPartnerId');
+        if(pSel && p){
+          pSel.value = p.id;
+          pSel.dispatchEvent(new Event('change'));
+        }
+      });
+    }
+
+    // Universal Partner Cloud Push (works for AL_RAHMA -> lab_to_lab/elrahma AND any new partner -> lab_to_lab/partner_<id>)
+    function buildPartnerPortalPayload(partner){
+      const pid = partner ? partner.id : 'AL_RAHMA';
+      const map = getCatalogMap();
+      const pVisits = getPartnerVisitsAll(pid);
+      const readyVisits = [];
+
+      pVisits.forEach(v => {
+        const pat = getPatient(v.patientId) || {};
+        const resObj = v.results || {};
+        const rows = [];
+
+        (v.tests || []).forEach(code => {
+          const test = map[code];
+          if(!test) return;
+          if(test.type === 'structured' && Array.isArray(test.fields)){
+            test.fields.forEach(fld => {
+              const fVal = resObj[code + '__' + fld.key];
+              if(fVal !== undefined && fVal !== null && String(fVal).trim() !== ''){
+                rows.push({
+                  dept: test.dept || test.name || 'General',
+                  name: `${test.name} — ${fld.label}`,
+                  result: String(fVal).trim(),
+                  unit: fld.unit || '',
+                  ref: fld.normal || '',
+                  flag: 'N'
+                });
+              }
+            });
+            return;
+          }
+          const rawVal = resObj[code];
+          if(rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return;
+          const spec = (typeof resolveTestSpec === 'function')
+            ? resolveTestSpec(test, pat, v)
+            : { name: test.name, unit: test.unit || '', refText: test.normalText || '' };
+          const numComp = resObj[code + '__num'];
+          const displayVal = (numComp !== undefined && numComp !== null && String(numComp).trim() !== '')
+            ? `${String(rawVal).trim()} (${String(numComp).trim()})`
+            : String(rawVal).trim();
+          let flag = 'N';
+          if(typeof evalFlag === 'function'){
+            const f = evalFlag(rawVal, test, pat, v);
+            if(f === 'HIGH' || f === 'CRIT') flag = 'H';
+            else if(f === 'LOW') flag = 'L';
+            else if(f === 'ABNORMAL') flag = 'A';
+          }
+          if(flag === 'N' && test.type !== 'numeric'){
+            const lowStr = String(rawVal).toLowerCase();
+            if(/positive|reactive|detected|present|موجب/i.test(lowStr) && !/non-reactive|negative|not detected|سالب/i.test(lowStr)) flag = 'A';
+          }
+          rows.push({
+            dept: test.dept || 'Laboratory Results',
+            name: spec.name || test.name || code,
+            result: displayVal,
+            unit: spec.unit || test.unit || '',
+            ref: spec.refText || test.normalText || '',
+            flag
+          });
+        });
+
+        if(rows.length > 0){
+          readyVisits.push({
+            visitId: v.id || '',
+            patientName: pat.name || '—',
+            age: pat.age != null ? String(pat.age) : '—',
+            sex: pat.sex || '—',
+            date: String(v.date || v.createdAt || '').slice(0, 10),
+            rows
+          });
+        }
+      });
+
+      return {
+        partnerName: (partner && partner.name) || 'الرحمة',
+        portalPin: getPartnerPin(partner),
+        updatedAt: new Date().toISOString(),
+        visits: readyVisits
+      };
+    }
+
+    async function partnerPushToFirebase(partnerId, silent, force){
+      const partner = (state.partners || []).find(p => p.id === (partnerId || activeDynamicPartnerId)) || getActiveL2LPartner();
+      if(!partner) return false;
+      const payload = buildPartnerPortalPayload(partner);
+      if(!force && payload.visits.length === 0) return false;
+      const url = getPartnerFirebaseUrl(partner);
+      const statusEl = document.getElementById('rhSyncStatusBox');
+      if(statusEl) statusEl.textContent = `⏳ جاري مزامنة بوابة ${partner.name}...`;
+      try{
+        const body = {
+          fields: {
+            partnerName: { stringValue: payload.partnerName },
+            dataJson: { stringValue: JSON.stringify(payload) },
+            portalPin: { stringValue: payload.portalPin },
+            updatedAt: { stringValue: payload.updatedAt },
+            readyCount: { integerValue: String(payload.visits.length) }
+          }
+        };
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        if(statusEl) statusEl.textContent = `✅ تمت مزامنة ${partner.name} (${payload.visits.length} حالة جاهزة)`;
+        if(!silent && typeof toast === 'function'){
+          toast(`تمت مزامنة بوابة «${partner.name}» بنجاح (${payload.visits.length} حالة جاهزة)`);
+        }
+        return true;
+      }catch(err){
+        if(statusEl) statusEl.textContent = '⚠️ تعذر الاتصال: ' + (err.message || err);
+        if(!silent && typeof toast === 'function') toast('تعذر مزامنة البوابة: ' + (err.message || err));
+        return false;
+      }
+    }
+
+    // Redirect rhPushToFirebase & portal modal handlers to active dynamic partner
+    rhPushToFirebase = function(silent, force){ return partnerPushToFirebase(activeDynamicPartnerId, silent, force); };
+
+    const _pModalBtn = document.getElementById('rhBtnPortalModal');
+    if(_pModalBtn){
+      const _c = _pModalBtn.cloneNode(true);
+      _pModalBtn.parentNode.replaceChild(_c, _pModalBtn);
+      _c.addEventListener('click', () => {
+        const partner = getActiveL2LPartner();
+        const url = getPartnerPortalUrl(partner);
+        const pin = getPartnerPin(partner);
+        const pathTail = (!partner || partner.id === 'AL_RAHMA') ? 'elrahma' : ('partner_' + partner.id.toLowerCase());
+        const ttl = document.getElementById('rhPortalModalTitle');
+        const pth = document.getElementById('rhPortalPathCode');
+        const inp = document.getElementById('rhPortalUrlInput');
+        const lnk = document.getElementById('rhOpenPortalUrl');
+        const pinInp = document.getElementById('rhPortalPinInput');
+        if(ttl) ttl.textContent = `🔗 بوابة ${partner ? partner.name : 'الرحمة'} المستقلة`;
+        if(pth) pth.textContent = `lis_labs/aahl-lab-v1/lab_to_lab/${pathTail}`;
+        if(inp) inp.value = url;
+        if(lnk) lnk.href = url;
+        if(pinInp) pinInp.value = pin;
+        const readyCnt = buildPartnerPortalPayload(partner).visits.length;
+        const st = document.getElementById('rhSyncStatusBox');
+        if(st) st.textContent = `📊 ${readyCnt} حالة جاهزة للمزامنة`;
+        document.getElementById('rhPortalModal').style.display = 'flex';
+      });
+    }
+
+    const _pSavePush = document.getElementById('rhSaveAndPushBtn');
+    if(_pSavePush){
+      const _c = _pSavePush.cloneNode(true);
+      _pSavePush.parentNode.replaceChild(_c, _pSavePush);
+      _c.addEventListener('click', async () => {
+        const partner = getActiveL2LPartner();
+        const pin = (document.getElementById('rhPortalPinInput')?.value || '').trim() || '2027';
+        if(!partner || partner.id === 'AL_RAHMA'){
+          state.settings.elrahmaPortalPin = pin;
+        }else{
+          partner.portalPin = pin;
+        }
+        saveState();
+        await partnerPushToFirebase(partner ? partner.id : 'AL_RAHMA', false, true);
+      });
+    }
+
+    const _pPriceBtn = document.getElementById('rhBtnPriceModal');
+    if(_pPriceBtn){
+      const _c = _pPriceBtn.cloneNode(true);
+      _pPriceBtn.parentNode.replaceChild(_c, _pPriceBtn);
+      _c.addEventListener('click', () => {
+        const partner = getActiveL2LPartner();
+        const ttl = document.getElementById('rhPriceModalTitle');
+        if(ttl) ttl.textContent = `💲 قائمة أسعار ${partner ? partner.name : 'الرحمة'} (${partner && partner.priceListName ? partner.priceListName : 'PRICE 2026'})`;
+        const s = document.getElementById('rhPriceSearch');
+        if(s) s.value = '';
+        renderElrahmaPriceModal();
+        document.getElementById('rhPriceModal').style.display = 'flex';
+      });
+    }
+
+    // Override Daily Statement Print (كشف حساب يومي — اليوم بيومه)
+    const _pPrintBtn = document.getElementById('rhBtnPrintClaim');
+    if(_pPrintBtn){
+      const _c = _pPrintBtn.cloneNode(true);
+      _pPrintBtn.parentNode.replaceChild(_c, _pPrintBtn);
+      _c.addEventListener('click', () => {
+        const partner = getActiveL2LPartner();
+        const pName = (partner && partner.name) || 'الرحمة';
+        const list = getActivePartnerVisitsFiltered();
+        if(!list.length){ if(typeof toast === 'function') toast(`لا توجد حالات لـ «${pName}» للطباعة`); return; }
+        const map = getCatalogMap();
+        let totalAmt = 0, paidAmt = 0, dueAmt = 0;
+        list.forEach(v => {
+          const n = Number(v.netTotal ?? v.total ?? 0);
+          const p = Number(v.paid ?? 0);
+          totalAmt += n; paidAmt += Math.min(n, p); dueAmt += Math.max(0, n - p);
+        });
+        const dayStr = (rhFilterMode === 'today') ? todayISO() : (rhFilterMode === 'yesterday') ? yesterdayISO() : (rhFilterMode === 'date' ? (document.getElementById('rhDayDate')?.value || todayISO()) : 'كشف شامل');
+        const rowsHtml = list.map((v, idx) => {
+          const pat = getPatient(v.patientId) || {};
+          const tests = (v.tests || []).map(c => (map[c] && map[c].name) || c).join(' + ');
+          const n = Number(v.netTotal ?? v.total ?? 0);
+          const p = Math.min(n, Number(v.paid ?? 0));
+          const d = Math.max(0, n - p);
+          return `<tr><td>${idx+1}</td><td>${bcEsc(String(v.date || v.createdAt || '').slice(0,10))}</td><td style="text-align:right;font-weight:700">${bcEsc(pat.name || '—')}</td><td style="text-align:right;font-size:11px">${bcEsc(tests)}</td><td><b>${n}</b></td><td style="color:#059669">${p}</td><td style="color:${d>0?'#dc2626':'#059669'};font-weight:700">${d}</td></tr>`;
+        }).join('');
+        const printHtml = `<div class="a4-page" dir="rtl" style="font-family:Cairo,Tahoma,sans-serif;padding:14mm;color:#0f172a">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f2342;padding-bottom:10px;margin-bottom:12px">
+            <div><div style="font-size:20px;font-weight:900;color:#0f2342">معمل مسار للتحاليل الطبية — AAHL Lab</div><div style="font-size:12px;color:#0f766e;font-weight:700">كشف حساب يومي فوري (اليوم بيومه) — ${bcEsc(pName)}</div></div>
+            <div style="text-align:left;font-size:12px"><div>التاريخ: <b>${bcEsc(dayStr)}</b></div><div>عدد الحالات: <b>${list.length}</b></div></div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center" border="1" bordercolor="#cbd5e1">
+            <thead><tr style="background:#0f2342;color:#fff"><th style="padding:6px">م</th><th style="padding:6px">التاريخ</th><th style="padding:6px">اسم المريض</th><th style="padding:6px">التحاليل</th><th style="padding:6px">المطلوب</th><th style="padding:6px">المدفوع</th><th style="padding:6px">المتبقي</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot><tr style="background:#f1f5f9;font-weight:900"><td colspan="4" style="padding:8px;text-align:left">الإجمالي (ج.م)</td><td style="padding:8px">${totalAmt.toLocaleString('en-US')}</td><td style="padding:8px;color:#059669">${paidAmt.toLocaleString('en-US')}</td><td style="padding:8px;color:${dueAmt>0?'#dc2626':'#059669'}">${dueAmt.toLocaleString('en-US')}</td></tr></tfoot>
+          </table>
+          <div style="margin-top:16px;font-size:11px;color:#475569;display:flex;justify-content:space-between">
+            <span>Powered &amp; Supervised by Dr. Ahmed Saleh · 📞 01150045554</span>
+            <span>الحالة: ${dueAmt <= 0 ? '✅ مسدد بالكامل' : ('⏳ متبقي ' + dueAmt.toLocaleString('en-US') + ' ج.م')}</span>
+          </div>
+        </div>`;
+        bcCurrentPrintTitle = `حساب يومي ${pName} - ${dayStr}`;
+        document.getElementById('bcPreviewPages').innerHTML = printHtml;
+        document.getElementById('bcPreviewMsg').textContent = `كشف حساب يومي ${pName} (${dayStr}) — المطلوب: ${totalAmt} | المدفوع: ${paidAmt} | المتبقي: ${dueAmt} ج.م`;
+        document.getElementById('bcPreviewOverlay').classList.add('open');
+      });
+    }
+
+    // Boot dynamic partners nav & today's date default
+    setTimeout(() => {
+      try{
+        const dEl = document.getElementById('rhDayDate');
+        if(dEl && !dEl.value) dEl.value = todayISO();
+        renderDynamicL2LNav();
+        updateL2LBadges();
+      }catch(e){}
+    }, 350);
+
 
     document.addEventListener('click', e => {
       const bBtn = e.target.closest('[data-rh-bench]');

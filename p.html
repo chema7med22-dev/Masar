@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><span id='dynPartnerTitleHdr'>بوابة المعمل الشريك</span> — معمل مسار للتحاليل الطبية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(circle at 80% 0%,#1b2d4d 0%,#07101f 62%);
+    background-attachment:fixed;
+    color:#f1f5f9;
+    min-height:100vh;
+  }
+
+  /* ==================== LOGIN SCREEN (ROYAL NAVY & GOLD) ==================== */
+  #loginScreen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(circle at 50% 0%,rgba(212,175,55,.18) 0%,#07101f 62%);
+  }
+  .login-card{
+    background:rgba(16,32,59,.94);backdrop-filter:blur(16px);
+    border:1.5px solid rgba(212,175,55,.45);
+    border-radius:24px;padding:34px 28px;max-width:430px;width:100%;
+    box-shadow:0 26px 70px rgba(0,0,0,.65),0 0 0 1px rgba(212,175,55,.1) inset;
+    text-align:center;
+  }
+  .login-logo{
+    width:62px;height:62px;margin:0 auto 14px;border-radius:16px;
+    background:linear-gradient(135deg,#b8860b,#f5d061);color:#0a1628;
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;
+    box-shadow:0 6px 26px rgba(212,175,55,.38);
+  }
+  .login-card h1{margin:0;font-size:21px;color:#fef3c7;font-weight:900}
+  .login-card p{margin:6px 0 18px;font-size:13px;color:#cbd5e1}
+  .login-card input{
+    width:100%;padding:13px 14px;border-radius:14px;
+    border:1.5px solid rgba(212,175,55,.45);background:#081224;color:#f5d061;
+    font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:800;
+    text-align:center;letter-spacing:6px;margin-bottom:12px;outline:none;
+  }
+  .login-card input:focus{border-color:#f5d061;box-shadow:0 0 0 3px rgba(245,208,97,.18)}
+  .login-err{color:#fca5a5;font-size:12.5px;min-height:18px;margin-bottom:8px;font-weight:700}
+  .login-credit{
+    margin-top:22px;padding-top:16px;border-top:1px solid rgba(212,175,55,.24);
+    font-size:12.5px;color:#cbd5e1;direction:ltr;line-height:1.6;
+  }
+  .login-credit .cr-lbl{font-size:11.5px;color:#94a3b8;letter-spacing:.3px}
+  .login-credit b{color:#f5d061;font-size:14.5px;display:block;margin-top:1px}
+  .login-credit .ph{
+    display:inline-block;margin-top:6px;font-family:"JetBrains Mono",monospace;color:#fef3c7;
+    background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.38);
+    padding:4px 13px;border-radius:999px;font-weight:800;font-size:12.5px;text-decoration:none;
+  }
+
+  /* ==================== MAIN PORTAL ==================== */
+  #portalApp{display:none;max-width:1180px;margin:0 auto;padding:20px 14px 42px}
+  .hero{
+    background:linear-gradient(135deg,#0d1f3a 0%,#13294b 58%,#0b1a30 100%);
+    border:1px solid rgba(212,175,55,.35);border-bottom:2px solid rgba(212,175,55,.55);
+    border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;margin-bottom:18px;
+    box-shadow:0 16px 44px rgba(0,0,0,.5);
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+  .brand-box{display:flex;align-items:center;gap:14px}
+  .brand-ic{
+    width:50px;height:50px;border-radius:14px;
+    background:linear-gradient(135deg,#b8860b,#f5d061);color:#0a1628;
+    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;
+    box-shadow:0 4px 20px rgba(212,175,55,.38);flex-shrink:0;
+  }
+  .brand-box h2{margin:0;font-size:19px;color:#fff;font-weight:900}
+  .brand-box small{color:#f5d061;font-size:12.5px;display:flex;align-items:center;gap:6px;margin-top:3px;font-weight:700}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:#f5d061;box-shadow:0 0 10px #f5d061;display:inline-block}
+
+  .hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dr-exec-badge{
+    display:flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(245,208,97,.05));
+    border:1px solid rgba(212,175,55,.5);padding:8px 15px;border-radius:14px;
+  }
+  .dr-exec-av{
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg,#c99a2e,#f5d061);color:#0a1628;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0;
+  }
+  .dr-exec-txt{direction:ltr;text-align:left;line-height:1.35}
+  .dr-exec-sup{font-size:10.5px;color:#cbd5e1;font-weight:600;display:block}
+  .dr-exec-name{font-size:13.5px;font-weight:900;color:#fef3c7;display:block}
+  .dr-exec-phone{font-family:"JetBrains Mono",monospace;font-size:12px;color:#f5d061;font-weight:800;text-decoration:none}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{
+    background:linear-gradient(155deg,#112240,#0c1a32);
+    border:1px solid rgba(212,175,55,.24);border-radius:16px;padding:15px 16px;
+  }
+  .kpi .lbl{font-size:12px;color:#94a3b8;font-weight:700}
+  .kpi .val{font-size:23px;font-weight:900;color:#f5d061;margin-top:4px}
+
+  .card{
+    background:#10203b;border:1px solid rgba(212,175,55,.22);
+    border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input,.toolbar select{
+    background:#0a1628;color:#f8fafc;border:1px solid rgba(212,175,55,.28);border-radius:11px;
+    padding:9px 13px;font:inherit;font-size:13px;outline:none;
+  }
+  .toolbar input:focus{border-color:#f5d061}
+  .toolbar input[type="text"]{flex:1;min-width:220px}
+
+  .btn{
+    border:1px solid rgba(212,175,55,.28);border-radius:11px;padding:8px 14px;
+    font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);color:#f1f5f9;transition:.18s;
+  }
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.gold{border:none;background:linear-gradient(135deg,#c99a2e,#f5d061);color:#0a1628;box-shadow:0 4px 14px rgba(212,175,55,.28)}
+  .btn.mini{padding:6px 11px;font-size:12px;border-radius:9px}
+
+  .visit-card{
+    border:1px solid rgba(212,175,55,.22);border-radius:15px;padding:15px 16px;
+    background:#0c1a32;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  }
+  .visit-card:hover{border-color:rgba(245,208,97,.5)}
+  .v-name{font-size:15.5px;font-weight:900;color:#fef3c7}
+  .v-meta{font-size:12px;color:#94a3b8;margin-top:3px}
+  .v-tests{font-size:12px;color:#cbd5e1;margin-top:6px;direction:ltr;text-align:right}
+  .badge-ready{
+    display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;
+    background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.4);
+  }
+
+  .portal-footer{
+    margin-top:20px;background:#081224;border:1px solid rgba(212,175,55,.32);border-radius:16px;
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-size:12.5px;color:#94a3b8;
+  }
+  .portal-footer .pf-sig{direction:ltr;text-align:left;color:#fef3c7;font-weight:800;line-height:1.45}
+  .portal-footer .pf-sig small{color:#94a3b8;font-weight:600;font-size:11px;display:block}
+  .portal-footer .pf-sig a{color:#f5d061;font-family:"JetBrains Mono",monospace;text-decoration:none;margin-left:6px}
+
+  /* ==================== PREVIEW OVERLAY & A4 MEDICAL REPORT ==================== */
+  #previewOverlay{display:none;position:fixed;inset:0;z-index:9999;background:#eef1f5;overflow:auto}
+  #previewOverlay.open{display:block}
+  #previewBar{
+    position:sticky;top:0;z-index:10;background:#0a1628;color:#fff;padding:10px 18px;
+    border-bottom:2px solid #d4af37;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  }
+  #previewMsg{font-size:13px;color:#f5d061;font-weight:700}
+
+  .a4-page{
+    width:210mm;min-height:297mm;margin:14px auto;background:#fff;position:relative;
+    padding:14mm 15mm 18mm;direction:ltr;text-align:left;box-shadow:0 2px 14px rgba(0,0,0,.22);
+    color:#0f172a;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:9.8pt;line-height:1.4;
+    page-break-after:always;break-after:page;
+  }
+  .a4-page:last-child{page-break-after:auto;break-after:auto}
+  .a4-hdr{
+    display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;
+    border-bottom:2.5px solid #0f766e;margin-bottom:12px;
+  }
+  .a4-brand{font-size:18pt;font-weight:900;color:#12263F;line-height:1.15}
+  .a4-brand small{display:block;font-size:8.5pt;color:#0f766e;font-weight:700;margin-top:2px}
+  .a4-meta-box{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;
+    background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;margin-bottom:14px;font-size:9pt;
+  }
+  .a4-meta-box b{color:#12263F}
+  .a4-dept-bar{
+    background:#12263F;color:#fff;font-weight:800;font-size:9.5pt;padding:5px 10px;
+    border-left:4px solid #0E9F8E;margin:12px 0 6px;letter-spacing:.3px;
+  }
+  table.a4-tbl{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:10px}
+  table.a4-tbl th{background:#f1f5f9;color:#12263F;padding:6px 8px;border:1px solid #cbd5e1;text-align:left;font-weight:800}
+  table.a4-tbl td{padding:5.5px 8px;border:1px solid #e2e8f0;vertical-align:middle}
+  .fl-high{color:#dc2626;font-weight:800}
+  .fl-low{color:#2563eb;font-weight:800}
+  .fl-ok{color:#15803d;font-weight:700}
+  .a4-ftr{
+    position:absolute;bottom:10mm;left:15mm;right:15mm;border-top:1px solid #cbd5e1;padding-top:6px;
+    display:flex;justify-content:space-between;font-size:8pt;color:#64748b;
+  }
+
+  @media print{
+    body{background:#fff !important}
+    #loginScreen,#portalApp,#previewBar{display:none !important}
+    #previewOverlay{display:block !important;position:static !important;background:#fff !important;overflow:visible !important}
+    .a4-page{margin:0 !important;box-shadow:none !important;width:210mm !important;min-height:297mm !important}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">م</div>
+    <h1>بوابة نتائج معمل الرحمة</h1>
+    <p>معمل مسار للتحاليل الطبية — Elrahma Partner Portal</p>
+    <input type="password" id="pinInput" placeholder="أدخل كود الدخول (PIN)" autocomplete="off">
+    <div class="login-err" id="loginErr"></div>
+    <button type="button" class="btn gold" id="btnLogin" style="width:100%;justify-content:center;padding:13px;font-size:15px">🔓 دخول آمن للبوابة</button>
+    <div class="login-credit">
+      <span class="cr-lbl">Powered &amp; Supervised</span>
+      <b>by Dr. Ahmed Saleh</b>
+      <a class="ph" href="tel:01150045554">📞 01150045554</a>
+    </div>
+  </div>
+</div>
+
+<div id="portalApp">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="brand-box">
+        <div class="brand-ic">م</div>
+        <div>
+          <h2><span id='dynPartnerTitleHdr'>بوابة المعمل الشريك</span> — معمل مسار للتحاليل الطبية</h2>
+          <small><span class="pulse-dot"></span><span id="lastSyncLbl">جاري الاتصال بالسحابة...</span></small>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="dr-exec-badge">
+          <div class="dr-exec-av">Dr</div>
+          <div class="dr-exec-txt">
+            <span class="dr-exec-sup">Powered &amp; Supervised</span>
+            <span class="dr-exec-name">by Dr. Ahmed Saleh</span>
+            <a class="dr-exec-phone" href="tel:01150045554">📞 01150045554</a>
+          </div>
+        </div>
+        <button type="button" class="btn gold mini" id="btnRefresh">🔄 تحديث</button>
+        <button type="button" class="btn mini" id="btnLogout">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="portalKpis"></div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input type="text" id="resSearch" placeholder="🔎 بحث باسم المريض أو رقم الزيارة أو اسم التحليل...">
+      <input type="month" id="resMonth">
+    </div>
+    <div id="visitsList"></div>
+  </div>
+
+  <div class="portal-footer">
+    <div>معمل مسار للتحاليل الطبية المتخصصة — بوابة نتائج معمل الرحمة المعتمدة</div>
+    <div class="pf-sig">
+      <small>Powered &amp; Supervised</small>
+      by Dr. Ahmed Saleh <a href="tel:01150045554">📞 01150045554</a>
+    </div>
+  </div>
+</div>
+
+<div id="previewOverlay">
+  <div id="previewBar">
+    <button type="button" class="btn gold" id="btnPrintNow">🖨️ طباعة / تحميل التقرير PDF</button>
+    <button type="button" class="btn" id="btnClosePrev">↩️ رجوع للبوابة</button>
+    <span id="previewMsg"></span>
+  </div>
+  <div id="previewPages"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const _urlParams = new URLSearchParams(location.search);
+  const _rawLab = (_urlParams.get('lab') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  const _docName = _rawLab ? ('partner_' + _rawLab.toLowerCase()) : '';
+  const FIREBASE_DOC_URL = _docName
+    ? ('https://firestore.googleapis.com/v1/projects/aahl-lab/databases/(default)/documents/lis_labs/aahl-lab-v1/lab_to_lab/' + _docName)
+    : '';
+  let portalData = { partnerName: 'المعمل الشريك', portalPin: '2028', visits: [], updatedAt: '' };
+  let currentPrintTitle = '';
+  const origDocTitle = document.title;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  async function fetchCloudData(){
+    const res = await fetch(FIREBASE_DOC_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if(!FIREBASE_DOC_URL) throw new Error('الرابط غير مكتمل — برجاء استخدام رابط البوابة المرسل من معمل مسار');
+    if(!res.ok){
+      if(res.status === 404) return portalData;
+      throw new Error('HTTP ' + res.status);
+    }
+    const doc = await res.json();
+    const raw = doc && doc.fields && doc.fields.dataJson && doc.fields.dataJson.stringValue;
+    if(raw){
+      const parsed = JSON.parse(raw);
+      portalData = {
+        partnerName: String(parsed.partnerName || (doc.fields.partnerName && doc.fields.partnerName.stringValue) || 'المعمل الشريك').trim(),
+        portalPin: String(parsed.portalPin || (doc.fields.portalPin && doc.fields.portalPin.stringValue) || '2028').trim(),
+        visits: Array.isArray(parsed.visits) ? parsed.visits : [],
+        updatedAt: parsed.updatedAt || ''
+      };
+    }
+    const nm = portalData.partnerName || 'المعمل الشريك';
+    const t1 = document.getElementById('dynPartnerTitleLogin');
+    const t2 = document.getElementById('dynPartnerTitleHdr');
+    if(t1) t1.textContent = 'بوابة ' + nm;
+    if(t2) t2.textContent = 'بوابة ' + nm;
+    document.title = 'بوابة ' + nm + ' — نتائج التحاليل | معمل مسار';
+    return portalData;
+  }
+
+  function renderPortal(){
+    const readyVisits = (portalData.visits || []).filter(v => Array.isArray(v.rows) && v.rows.length > 0);
+    const totalTests = readyVisits.reduce((a, v) => a + v.rows.length, 0);
+    const latestDate = readyVisits.length ? (readyVisits[0].date || '—') : '—';
+
+    document.getElementById('lastSyncLbl').textContent = portalData.updatedAt
+      ? 'آخر تحديث من المعمل: ' + new Date(portalData.updatedAt).toLocaleString('ar-EG')
+      : 'متصل بالبوابة المعتمدة';
+
+    document.getElementById('portalKpis').innerHTML =
+      `<div class="kpi"><div class="lbl">الحالات الجاهزة للعرض</div><div class="val">${readyVisits.length}</div></div>` +
+      `<div class="kpi"><div class="lbl">إجمالي التحاليل المعتمدة</div><div class="val">${totalTests}</div></div>` +
+      `<div class="kpi"><div class="lbl">تاريخ آخر حالة</div><div class="val" style="font-size:18px;margin-top:6px">${esc(latestDate)}</div></div>`;
+
+    renderVisitsList();
+  }
+
+  function renderVisitsList(){
+    const q = (document.getElementById('resSearch').value || '').trim().toLowerCase();
+    const mo = (document.getElementById('resMonth').value || '').trim();
+    const el = document.getElementById('visitsList');
+    const list = (portalData.visits || [])
+      .filter(v => Array.isArray(v.rows) && v.rows.length > 0)
+      .filter(v => {
+        if(mo && !(v.date || '').startsWith(mo)) return false;
+        if(!q) return true;
+        const testsStr = (v.rows || []).map(r => r.name || '').join(' ').toLowerCase();
+        return (v.patientName || '').toLowerCase().includes(q)
+          || (v.visitId || '').toLowerCase().includes(q)
+          || (v.date || '').toLowerCase().includes(q)
+          || testsStr.includes(q);
+      });
+
+    if(!list.length){
+      el.innerHTML = '<div style="text-align:center;padding:28px;color:#94a3b8">لا توجد نتائج جاهزة للعرض حالياً (تظهر الحالات هنا فور تسجيل نتائجها في المعمل).</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(v => {
+      const names = (v.rows || []).slice(0, 6).map(r => r.name).join(' · ') + (v.rows.length > 6 ? ` (+${v.rows.length - 6})` : '');
+      return `<div class="visit-card">
+        <div>
+          <div class="v-name">${esc(v.patientName)} <span class="badge-ready">✅ ${v.rows.length} نتيجة جاهزة</span></div>
+          <div class="v-meta">📅 ${esc(v.date)} &nbsp;|&nbsp; رقم الزيارة: <b>${esc(v.visitId)}</b> &nbsp;|&nbsp; السن: ${esc(v.age || '—')} (${esc(v.sex || '—')})</div>
+          <div class="v-tests">${esc(names)}</div>
+        </div>
+        <div>
+          <button type="button" class="btn gold" data-open-visit="${esc(v.visitId)}">📄 عرض وطباعة التقرير PDF</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function buildVisitReportHTML(v){
+    const byDept = {};
+    (v.rows || []).forEach(r => {
+      const d = r.dept || 'Laboratory Results';
+      if(!byDept[d]) byDept[d] = [];
+      byDept[d].push(r);
+    });
+    let sections = '';
+    Object.keys(byDept).forEach(dept => {
+      sections += `<div class="a4-dept-bar">${esc(dept.toUpperCase())}</div>` +
+        `<table class="a4-tbl"><thead><tr><th style="width:36%">Test Name</th><th style="width:22%">Result</th><th style="width:12%">Unit</th><th style="width:22%">Reference Range</th><th style="width:8%">Flag</th></tr></thead><tbody>` +
+        byDept[dept].map(r => {
+          const fc = r.flag === 'HIGH' || r.flag === 'CRIT' ? 'fl-high' : (r.flag === 'LOW' ? 'fl-low' : 'fl-ok');
+          return `<tr><td><b>${esc(r.name)}</b></td><td class="${fc}">${esc(r.result)}</td><td>${esc(r.unit || '')}</td><td>${esc(r.ref || '')}</td><td class="${fc}">${esc(r.flag || '')}</td></tr>`;
+        }).join('') +
+        `</tbody></table>`;
+    });
+
+    return `<div class="a4-page">
+      <div class="a4-hdr">
+        <div class="a4-brand">MASAR MEDICAL LABORATORY<small>معمل مسار للتحاليل الطبية — Partner Report (معمل الرحمة)</small></div>
+        <div style="text-align:right;font-size:8.5pt;color:#475569"><b>Powered &amp; Supervised by Dr. Ahmed Saleh</b><br>Tel: 01150045554</div>
+      </div>
+      <div class="a4-meta-box">
+        <div><b>Patient Name:</b> ${esc(v.patientName)}</div>
+        <div><b>Visit ID:</b> ${esc(v.visitId)}</div>
+        <div><b>Age / Sex:</b> ${esc(v.age || '—')} / ${esc(v.sex || '—')}</div>
+        <div><b>Date:</b> ${esc(v.date || '—')}</div>
+        <div><b>Referred By:</b> معمل الرحمة (Elrahma Lab)</div>
+        <div><b>Status:</b> Verified Result</div>
+      </div>
+      ${sections}
+      <div class="a4-ftr">
+        <span>Masar Medical Laboratory — AAHL Lab (Dr. Ahmed Saleh · 01150045554)</span>
+        <span>Partner Portal: معمل الرحمة</span>
+      </div>
+    </div>`;
+  }
+
+  function openPreview(html, msg, title){
+    currentPrintTitle = title || '';
+    document.getElementById('previewPages').innerHTML = html;
+    document.getElementById('previewMsg').textContent = msg;
+    document.getElementById('previewOverlay').classList.add('open');
+  }
+
+  async function attemptLogin(){
+    const pin = (document.getElementById('pinInput').value || '').trim();
+    const errEl = document.getElementById('loginErr');
+    errEl.textContent = '⏳ جاري التحقق...';
+    try{
+      await fetchCloudData();
+      if(pin === portalData.portalPin){
+        try{ sessionStorage.setItem('rh_portal_auth', '1'); }catch(e){}
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('portalApp').style.display = 'block';
+        renderPortal();
+      }else{
+        errEl.textContent = '❌ كود الدخول غير صحيح';
+      }
+    }catch(e){
+      errEl.textContent = '⚠️ تعذّر الاتصال بالسحابة: ' + e.message;
+    }
+  }
+
+  document.getElementById('btnLogin').addEventListener('click', attemptLogin);
+  document.getElementById('pinInput').addEventListener('keydown', e => { if(e.key === 'Enter') attemptLogin(); });
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    try{ sessionStorage.removeItem('rh_portal_auth'); }catch(e){}
+    document.getElementById('portalApp').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('pinInput').value = '';
+  });
+  document.getElementById('btnRefresh').addEventListener('click', async () => {
+    await fetchCloudData(); renderPortal();
+  });
+  document.getElementById('resSearch').addEventListener('input', renderVisitsList);
+  document.getElementById('resMonth').addEventListener('change', renderVisitsList);
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-open-visit]');
+    if(btn){
+      const v = (portalData.visits || []).find(x => x.visitId === btn.dataset.openVisit);
+      if(v){
+        const safeName = String(v.patientName || v.visitId).replace(/[\\/:*?"<>|]/g, '-');
+        openPreview(buildVisitReportHTML(v), `تقرير المريض: ${v.patientName} (${v.date})`, `نتائج ' + (portalData.partnerName || 'الشريك') + ' - ${safeName} - ${v.date}`);
+      }
+    }
+  });
+
+  document.getElementById('btnClosePrev').addEventListener('click', () => {
+    document.getElementById('previewOverlay').classList.remove('open');
+    document.title = origDocTitle;
+  });
+  document.getElementById('btnPrintNow').addEventListener('click', () => {
+    if(currentPrintTitle) document.title = currentPrintTitle;
+    const restore = () => { document.title = origDocTitle; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    setTimeout(() => window.print(), 60);
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      document.getElementById('previewOverlay').classList.remove('open');
+      document.title = origDocTitle;
+    }
+  });
+
+  (async function autoRestore(){
+    try{
+      if(sessionStorage.getItem('rh_portal_auth') === '1'){
+        await fetchCloudData();
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('portalApp').style.display = 'block';
+        renderPortal();
+      }
+    }catch(e){}
+    if(FIREBASE_DOC_URL){ fetchCloudData().catch(()=>{}); }
+})();
+
+  async function silentRefresh(){
+    const appEl = document.getElementById('portalApp');
+    if(!appEl || appEl.style.display === 'none') return;
+    try{ await fetchCloudData(); renderPortal(); }catch(e){}
+  }
+  setInterval(silentRefresh, 45000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) silentRefresh(); });
+  if(FIREBASE_DOC_URL){ fetchCloudData().catch(()=>{}); }
+})();
+</script>
+</body>
+</html>
