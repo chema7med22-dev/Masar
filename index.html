@@ -1548,8 +1548,8 @@ body.dark-mode table.bc-grid td.age input{background:#0f172a;color:#f8fafc;borde
 /* ---------- Masar -> Blockchain Financial Claim A4 Layout (Exact Match) ---------- */
 .bc-report-scope .claim-page{
   width:210mm;min-height:297mm;height:297mm;margin:14px auto;background:#fff;position:relative;overflow:hidden;
-  padding:14mm 14mm 16mm;direction:rtl;text-align:right;box-shadow:0 2px 12px rgba(0,0,0,.22);
-  color:#1F2933;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:9.5pt;line-height:1.4;
+  padding:11mm 13mm 14mm;direction:rtl;text-align:right;box-shadow:0 2px 12px rgba(0,0,0,.22);
+  color:#1F2933;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:9.2pt;line-height:1.35;
   box-sizing:border-box;page-break-after:always;break-after:page;
 }
 .bc-report-scope .claim-page:last-child{page-break-after:auto;break-after:auto}
@@ -1590,16 +1590,16 @@ body.dark-mode table.bc-grid td.age input{background:#0f172a;color:#f8fafc;borde
   font-size:11pt;font-weight:800;color:#12263F;margin:8px 0 6px;
 }
 .bc-report-scope table.cl-tbl{
-  width:100%;border-collapse:collapse;font-size:8.6pt;margin-bottom:10px;
+  width:100%;border-collapse:collapse;font-size:8.3pt;margin-bottom:8px;
 }
 .bc-report-scope table.cl-tbl th{
-  background:#12263F;color:#fff;padding:6px 5px;font-weight:700;text-align:center;border:1px solid #12263F;
+  background:#12263F;color:#fff;padding:5px 4px;font-weight:700;text-align:center;border:1px solid #12263F;
 }
 .bc-report-scope table.cl-tbl td{
-  padding:5.5px 6px;border:1px solid #dde3ea;vertical-align:middle;text-align:center;
+  padding:4px 5px;border:1px solid #dde3ea;vertical-align:middle;text-align:center;line-height:1.3;
 }
 .bc-report-scope table.cl-tbl tr:nth-child(even) td{background:#f8fafc}
-.bc-report-scope table.cl-tbl td.desc{text-align:left;direction:ltr;font-size:8.2pt;line-height:1.35;color:#475569}
+.bc-report-scope table.cl-tbl td.desc{text-align:left;direction:ltr;font-size:8pt;line-height:1.28;color:#475569}
 .bc-report-scope table.cl-tbl td.desc b.wnv{color:#0E9F8E}
 .bc-report-scope table.cl-tbl tr.cl-tot-row td{
   background:#f0fdfa !important;border-top:2px solid #0E9F8E;font-weight:800;color:#12263F;font-size:9.2pt;
@@ -8640,7 +8640,28 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       document.getElementById('bcPreviewPages').innerHTML = pagesHtml;
       document.getElementById('bcPreviewMsg').textContent =
         `${N} تقرير` + (flagged.length ? ` — ⚠️ راجع حالات Equivocal/Reactive: ${flagged.join(' , ')}` : ' — جميع النتائج Non-Reactive / Negative');
+      const dRep = bcParseDateParts((bcStore.draft && bcStore.draft.date) || '');
+      bcCurrentPrintTitle = 'نتائج بلوكتشين - ' + bcFormatFileDate({ dateKey: dRep.dateKey, dateAr: dRep.dateAr });
       document.getElementById('bcPreviewOverlay').classList.add('open');
+    }
+
+    let bcCurrentPrintTitle = '';
+    const bcOrigDocTitle = document.title;
+
+    function bcFormatFileDate(obj){
+      if(obj && obj.dateKey){
+        const m = String(obj.dateKey).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if(m) return `${m[3]}-${m[2]}-${m[1]}`;
+      }
+      if(obj && obj.ref){
+        const m = String(obj.ref).match(/(\d{4})-(\d{2})(\d{2})$/);
+        if(m) return `${m[3]}-${m[2]}-${m[1]}`;
+      }
+      if(obj && obj.dateAr){
+        return String(obj.dateAr).replace(/[\\/:*?"<>|]/g, '-').trim();
+      }
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
     }
 
     function bcPrintPreviewPages(){
@@ -8649,13 +8670,14 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       if(!host || !pagesEl) return;
       host.innerHTML = pagesEl.innerHTML;
       document.body.classList.add('printing-bc-report');
+      if(bcCurrentPrintTitle) document.title = bcCurrentPrintTitle;
       const cleanup = () => {
         document.body.classList.remove('printing-bc-report');
+        document.title = bcOrigDocTitle;
         window.removeEventListener('afterprint', cleanup);
       };
       window.addEventListener('afterprint', cleanup);
       setTimeout(() => { window.print(); }, 80);
-      setTimeout(cleanup, 4000);
     }
 
     function bcShowErrors(errs){
@@ -8872,6 +8894,17 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
       let allTextForDate = '';
       const cases = [];
       const seenCodes = new Set();
+      let globalTestsX = null;
+
+      function applyTestsFromSegment(sel, seg){
+        const segNoPcr = seg.replace(/hcv\s*[-–]?\s*(rna|pcr)|hcv\s+rna[^•\n]*/gi, '');
+        if(/hbs\s*ag|hbs/i.test(seg)) sel.HBs = true;
+        if(/hcv\s*ab|hcv\s*anti|\bhcv\b/i.test(segNoPcr)) sel.HCV = true;
+        if(/hiv/i.test(seg)) sel.HIV = true;
+        if(/vdrl|syphilis/i.test(seg)) sel.VDRL = true;
+        if(/west\s*nile|wnv/i.test(seg)) sel.WNV = true;
+        if(/hcv\s*[-–]?\s*(pcr|rna)|\bpcr\b/i.test(seg)) sel.HCVPCR = true;
+      }
 
       for(let p = 1; p <= pdf.numPages; p++){
         const page = await pdf.getPage(p);
@@ -8906,10 +8939,26 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           allTextForDate += ln.text + '\n';
         });
 
-        // Separate Patient Code rows vs Test-Name lines
+        // Detect table header row & approximate column boundary for Medical Tests
+        let headerY = -1e9;
+        let testsX = globalTestsX || 315;
+        for(const ln of lines){
+          if(/patient\s*name/i.test(ln.text) && /age|medical\s*test/i.test(ln.text)){
+            headerY = ln.y;
+            const ageIt = ln.items.find(it => /\bage\b/i.test(it.str));
+            if(ageIt){
+              testsX = ageIt.x + 32;
+              globalTestsX = testsX;
+            }
+            break;
+          }
+        }
+
+        // Separate Patient rows (numeric codes OR Arabic/English names) vs Test-Name lines
         const pRows = [];
         const testLines = [];
         lines.forEach(ln => {
+          if(ln.y <= headerY + 2) return;
           const norm = bcNormDigits(ln.text);
           const cm = norm.match(/\b(\d{6,14})\b/);
           if(cm){
@@ -8917,6 +8966,18 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             const after = norm.slice(cm.index + cm[0].length);
             const am = after.match(/\b(\d{1,3})\b/);
             pRows.push({ y: ln.y, code, age: am ? am[1] : '' });
+          }else{
+            // Fallback for named patients (Arabic or English name in # | Patient Name | Age columns)
+            const leftItems = ln.items.filter(it => it.x < testsX);
+            let leftText = bcNormDigits(leftItems.map(it => it.str).join(' ')).replace(/\s+/g, ' ').trim();
+            leftText = leftText.replace(/(?:•|hbs|hcv|hiv|vdrl|west\s*nile|wnv|pcr).*$/i, '').trim();
+            const nm = leftText.match(/^(\d{1,3})\s+(.+?)\s+(\d{1,3})$/);
+            if(nm){
+              const rawName = nm[2].replace(/^[\s.\-–—•]+|[\s.\-–—•]+$/g, '').replace(/\s+/g, ' ').trim();
+              if(rawName.length >= 2 && /[\u0600-\u06FFa-zA-Z]{2,}/.test(rawName) && !/patient|medical|blockchain|date/i.test(rawName)){
+                pRows.push({ y: ln.y, code: rawName, age: nm[3] });
+              }
+            }
           }
           if(/hbs|hcv|pcr|hiv|vdrl|syphilis|west\s*nile|wnv/i.test(ln.text)){
             testLines.push({ y: ln.y, text: ln.text });
@@ -8925,7 +8986,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
 
         // Cluster consecutive test lines inside the same table cell (vertical gap <= 24pt)
         testLines.sort((a, b) => a.y - b.y);
-        const blocks = [];
+        let blocks = [];
         testLines.forEach(tl => {
           const prev = blocks[blocks.length - 1];
           if(prev && (tl.y - prev.yMax) <= 24){
@@ -8936,17 +8997,38 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           }
         });
 
-        // Match each patient row to its exact test block (splitting if a block spans >1 patient row)
         pRows.sort((a, b) => a.y - b.y);
+
+        // Merge cross-page spillover test blocks at top of page into the previous page's last patient!
+        if(cases.length > 0 && blocks.length > 0){
+          const firstRowY = pRows.length ? pRows[0].y : 1e9;
+          const firstRowBlock = pRows.length
+            ? blocks.find(b => firstRowY >= b.yMin - 10 && firstRowY <= b.yMax + 10)
+            : null;
+          const orphanBlocks = [];
+          const keepBlocks = [];
+          blocks.forEach(b => {
+            if(b !== firstRowBlock && b.yMax < firstRowY - 10){
+              orphanBlocks.push(b);
+            }else{
+              keepBlocks.push(b);
+            }
+          });
+          if(orphanBlocks.length){
+            const extraSeg = orphanBlocks.map(b => b.lines.map(tl => tl.text).join(' ')).join(' ');
+            applyTestsFromSegment(cases[cases.length - 1].sel, extraSeg);
+          }
+          blocks = keepBlocks;
+        }
+
+        // Match each patient row to its exact test block (splitting if a block spans >1 patient row)
         pRows.forEach((pr, idx) => {
           if(seenCodes.has(pr.code)) return;
           seenCodes.add(pr.code);
 
-          // Find matching block containing pr.y
           let chosenBlock = blocks.find(b => pr.y >= b.yMin - 10 && pr.y <= b.yMax + 10);
           let assignedLines = [];
           if(chosenBlock){
-            // Check if any OTHER patient row also falls in this same block; if so, bound by midpoints
             const prevRowY = idx > 0 ? pRows[idx - 1].y : -1e9;
             const nextRowY = idx + 1 < pRows.length ? pRows[idx + 1].y : 1e9;
             const othersInBlock = pRows.filter(o => o !== pr && o.y >= chosenBlock.yMin - 10 && o.y <= chosenBlock.yMax + 10);
@@ -8958,7 +9040,6 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
               assignedLines = chosenBlock.lines;
             }
           }else if(blocks.length){
-            // Fallback: nearest block center within 65pt
             let best = null, bestDist = 65;
             blocks.forEach(b => {
               const dist = Math.abs(((b.yMin + b.yMax) / 2) - pr.y);
@@ -8968,15 +9049,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           }
 
           const seg = assignedLines.map(tl => tl.text).join(' ');
-          const segNoPcr = seg.replace(/hcv\s*[-–]?\s*(rna|pcr)|hcv\s+rna[^•\n]*/gi, '');
-          const sel = {
-            HBs:    /hbs\s*ag|hbs/i.test(seg),
-            HCV:    /hcv\s*ab|hcv\s*anti|\bhcv\b/i.test(segNoPcr),
-            HIV:    /hiv/i.test(seg),
-            VDRL:   /vdrl|syphilis/i.test(seg),
-            WNV:    /west\s*nile|wnv/i.test(seg),
-            HCVPCR: /hcv\s*[-–]?\s*(pcr|rna)|\bpcr\b/i.test(seg)
-          };
+          const sel = { HBs:false, HCV:false, HIV:false, VDRL:false, WNV:false, HCVPCR:false };
+          applyTestsFromSegment(sel, seg);
           if(!Object.values(sel).some(Boolean)) sel.WNV = true;
           cases.push({ code: pr.code, age: pr.age, sel, val: { HBs:'', HCV:'', HIV:'', VDRL:'', WNV:'', HCVPCR:'' } });
         });
@@ -9270,29 +9344,40 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     function bcBuildClaimPagesHTML(claimObj){
       const st = bcCalcClaimStats(claimObj.cases, claimObj.prices);
       const wnvP = Number(st.prices.WNV) || 0;
+      const pcrP = Number(st.prices.HCVPCR) || 200;
       const virPrices = [st.prices.HBs, st.prices.HCV, st.prices.HIV, st.prices.VDRL].map(x => Number(x) || 0);
       const virUniform = virPrices.every(v => v === virPrices[0]);
       const virLabel = virUniform ? `HBsAg / HCV / HIV / VDRL = ${virPrices[0]}` :
         `HBs(${virPrices[0]}) / HCV(${virPrices[1]}) / HIV(${virPrices[2]}) / VDRL(${virPrices[3]})`;
       const fmtNum = n => Number(n || 0).toLocaleString('en-US');
 
-      // Paginate: Page 1 fits up to 10 rows cleanly (matching PDF), Page 2+ fits up to 13 rows (reserving space on last page for summary & signatures)
+      // Smart height-weighted pagination: fills each A4 page cleanly without wasted blank space
+      const PAGE1_CAP = 24.0;
+      const PAGE_NEXT_CAP = 31.0;
+      const SUMMARY_WEIGHT = st.pcrCount ? 13.0 : 11.8;
+      const rowWeight = r => (r.cnt >= 3 ? 1.55 : 1.0);
+
       const pagesRows = [];
-      const rows = st.rowData;
-      if(rows.length <= 10){
-        pagesRows.push(rows);
-      }else{
-        pagesRows.push(rows.slice(0, 10));
-        let cursor = 10;
-        while(cursor < rows.length){
-          const rem = rows.length - cursor;
-          const take = rem <= 12 ? rem : 13;
-          pagesRows.push(rows.slice(cursor, cursor + take));
-          cursor += take;
+      let curPage = [];
+      let curW = 0;
+      let cap = PAGE1_CAP;
+      st.rowData.forEach(r => {
+        const w = rowWeight(r);
+        if(curPage.length && (curW + w) > cap){
+          pagesRows.push({ rows: curPage, weight: curW, cap });
+          curPage = [r];
+          curW = w;
+          cap = PAGE_NEXT_CAP;
+        }else{
+          curPage.push(r);
+          curW += w;
         }
+      });
+      if(curPage.length || !pagesRows.length){
+        pagesRows.push({ rows: curPage, weight: curW, cap });
       }
-      // If single page has > 6 rows, put summary & signatures on page 2 so it never crowds
-      const needsExtraSummaryPage = (pagesRows.length === 1 && rows.length > 6) || (pagesRows.length > 1 && pagesRows[pagesRows.length - 1].length > 12);
+      const lastPg = pagesRows[pagesRows.length - 1];
+      const needsExtraSummaryPage = (lastPg.weight + SUMMARY_WEIGHT) > lastPg.cap;
       const totalPages = pagesRows.length + (needsExtraSummaryPage ? 1 : 0);
 
       let compRangeNote = '';
@@ -9307,8 +9392,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
           `<thead><tr><th>اسم التحليل / البند</th><th style="width:14%">العدد</th><th style="width:16%">سعر الوحدة</th><th style="width:18%">الإجمالي</th></tr></thead>` +
           `<tbody>` +
             `<tr><td>تحليل West Nile Virus igM (WNV)</td><td>${st.wnvCount}</td><td>${fmtNum(wnvP)}</td><td>${fmtNum(st.wnvCount * wnvP)}</td></tr>` +
-            (st.pcrCount ? `<tr><td>تحليل HCV PCR (HCV RNA RT-PCR)</td><td>${st.pcrCount}</td><td>${fmtNum(Number(st.prices.HCVPCR)||200)}</td><td>${fmtNum(st.pcrCount * (Number(st.prices.HCVPCR)||200))}</td></tr>` : '') +
-            `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compRangeNote}</td><td>${st.compCount}</td><td>${virUniform ? fmtNum(virPrices[0]) : 'متنوع'}</td><td>${fmtNum(st.grandTotal - st.wnvCount * wnvP - st.pcrCount * (Number(st.prices.HCVPCR)||200))}</td></tr>` +
+            (st.pcrCount ? `<tr><td>تحليل HCV PCR (HCV RNA RT-PCR)</td><td>${st.pcrCount}</td><td>${fmtNum(pcrP)}</td><td>${fmtNum(st.pcrCount * pcrP)}</td></tr>` : '') +
+            `<tr><td>تحاليل الفيروسات القياسية (HBs Ag. / HCV AB / HIV 1&amp;2 Combo و VDRL)${compRangeNote}</td><td>${st.compCount}</td><td>${virUniform ? fmtNum(virPrices[0]) : 'متنوع'}</td><td>${fmtNum(st.grandTotal - st.wnvCount * wnvP - st.pcrCount * pcrP)}</td></tr>` +
             `<tr class="cl-net-bar"><td colspan="3" style="text-align:right">صافي إجمالي المطالبة المالية المستحقة — فقط وقدره: ${bcEsc(arabicMoneyWords(st.grandTotal))}</td><td>${fmtNum(st.grandTotal)}</td></tr>` +
           `</tbody>` +
         `</table>` +
@@ -9322,7 +9407,8 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
         `<div class="cl-ftr"><span>معمل مسار للتحاليل الطبية — مطالبة مالية (بلوكتشين لاب | ${bcEsc(claimObj.dateAr)})</span><span dir="ltr">Page ${pNum} of ${totalPages}</span></div>`;
 
       let htmlOut = '';
-      pagesRows.forEach((chunk, pIdx) => {
+      pagesRows.forEach((pg, pIdx) => {
+        const chunk = pg.rows;
         const pNum = pIdx + 1;
         const isFirst = pIdx === 0;
         const isLastRowsPage = pIdx === pagesRows.length - 1;
@@ -9335,24 +9421,24 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
             `</div>` +
             `<table class="cl-meta">` +
               `<tr><td class="k">الجهة الموجه إليها:</td><td class="v">بلوكتشين لاب — Blockchain Labs</td><td class="k">تاريخ الكشف الوارد:</td><td class="v">${bcEsc(claimObj.dateAr)}${claimObj.dateEn ? ' (' + bcEsc(claimObj.dateEn) + ')' : ''}</td></tr>` +
-              `<tr><td class="k">التسعير المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtNum(wnvP)}${st.pcrCount ? ' | HCV PCR = ' + fmtNum(Number(st.prices.HCVPCR)||200) : ''}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${bcEsc(virLabel)}</td></tr>` +
+              `<tr><td class="k">التسعير المعتمد:</td><td class="v" dir="ltr" style="text-align:right">West Nile Virus igM = ${fmtNum(wnvP)}${st.pcrCount ? ' | HCV PCR = ' + fmtNum(pcrP) : ''}</td><td class="k">باقي الفحوصات:</td><td class="v" dir="ltr" style="text-align:right">${bcEsc(virLabel)}</td></tr>` +
             `</table>` +
             `<table class="cl-kpis">` +
-              `<tr><th>إجمالي عدد الحالات</th><th>إجمالي الفحوصات المنفذة</th><th>فحوصات WNV (فئة ${fmtNum(wnvP)})</th><th>الفحوصات المصاحبة (${virUniform ? 'فئة ' + fmtNum(virPrices[0]) : 'متنوع'})</th><th class="net-h">صافي المطالبة المالية</th></tr>` +
-              `<tr><td>${st.casesCount} حالة</td><td>${st.totalTests} فحصاً</td><td>${st.wnvCount} فحصاً</td><td>${st.compCount} فحصاً</td><td class="net-v">${fmtNum(st.grandTotal)}</td></tr>` +
+              `<tr><th>إجمالي عدد الحالات</th><th>إجمالي الفحوصات المنفذة</th><th>فحوصات WNV (فئة ${fmtNum(wnvP)})</th>${st.pcrCount ? `<th>فحوصات HCV PCR (فئة ${fmtNum(pcrP)})</th>` : ''}<th>الفحوصات المصاحبة (${virUniform ? 'فئة ' + fmtNum(virPrices[0]) : 'متنوع'})</th><th class="net-h">صافي المطالبة المالية</th></tr>` +
+              `<tr><td>${st.casesCount} حالة</td><td>${st.totalTests} فحصاً</td><td>${st.wnvCount} فحصاً</td>${st.pcrCount ? `<td>${st.pcrCount} فحصاً</td>` : ''}<td>${st.compCount} فحصاً</td><td class="net-v">${fmtNum(st.grandTotal)}</td></tr>` +
             `</table>` +
             `<div class="cl-sec-title">بيان تفصيلي بالحالات والتحاليل الطبية المنفذة (كشف ${bcEsc(claimObj.dateAr)})</div>`;
         }
         const rowsHtml = chunk.map(r =>
-          `<tr><td style="width:6%">${r.idx}</td><td style="width:16%;font-weight:700" dir="ltr">${bcEsc(r.code)}</td><td style="width:7%">${bcEsc(r.age)}</td>` +
-          `<td class="desc">${r.descHtml}</td><td style="width:8%">${r.cnt}</td><td style="width:11%;font-weight:700">${fmtNum(r.tot)}</td></tr>`
+          `<tr><td style="width:5.5%">${r.idx}</td><td style="width:18%;font-weight:700" dir="auto">${bcEsc(r.code)}</td><td style="width:6.5%">${bcEsc(r.age)}</td>` +
+          `<td class="desc">${r.descHtml}</td><td style="width:7.5%">${r.cnt}</td><td style="width:10.5%;font-weight:700">${fmtNum(r.tot)}</td></tr>`
         ).join('');
-        const totFooterRow = isFirst
+        const totFooterRow = isLastRowsPage
           ? `<tr class="cl-tot-row"><td colspan="4" style="text-align:right">إجمالي الحالات والفحوصات بالكشف (${st.casesCount} حالة)</td><td>${st.totalTests} فحصاً</td><td>${fmtNum(st.grandTotal)}</td></tr>`
           : '';
         body +=
           `<table class="cl-tbl">` +
-            `<thead><tr><th style="width:6%">م</th><th style="width:16%">كود المريض</th><th style="width:7%">السن</th><th>التحاليل الطبية وتفصيل التسعير</th><th style="width:8%">العدد</th><th style="width:11%">الإجمالي</th></tr></thead>` +
+            `<thead><tr><th style="width:5.5%">م</th><th style="width:18%">كود / اسم المريض</th><th style="width:6.5%">السن</th><th>التحاليل الطبية وتفصيل التسعير</th><th style="width:7.5%">العدد</th><th style="width:10.5%">الإجمالي</th></tr></thead>` +
             `<tbody>${rowsHtml}${totFooterRow}</tbody>` +
           `</table>`;
 
@@ -9371,9 +9457,10 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     function bcOpenClaimPreview(claimObj){
       const pagesHtml = bcBuildClaimPagesHTML(claimObj);
       const st = bcCalcClaimStats(claimObj.cases, claimObj.prices);
+      bcCurrentPrintTitle = 'مطالبة مالية - ' + bcFormatFileDate(claimObj);
       document.getElementById('bcPreviewPages').innerHTML = pagesHtml;
       document.getElementById('bcPreviewMsg').textContent =
-        `مطالبة مالية ${claimObj.ref} — ${st.casesCount} حالة · ${st.totalTests} فحص · الصافي: ${st.grandTotal.toLocaleString('en-US')} جنيه`;
+        `${bcCurrentPrintTitle} (${claimObj.ref}) — ${st.casesCount} حالة · ${st.totalTests} فحص · الصافي: ${st.grandTotal.toLocaleString('en-US')} جنيه`;
       document.getElementById('bcPreviewOverlay').classList.add('open');
     }
 
@@ -9827,6 +9914,7 @@ body.dark-mode .cl-batch-check{background:#0f172a;border-color:#263244;color:#e2
     document.addEventListener('click', e => {
       if(e.target.closest('#bcBtnClosePreview')){
         document.getElementById('bcPreviewOverlay')?.classList.remove('open');
+        document.title = bcOrigDocTitle;
       }else if(e.target.closest('#bcBtnDoPrint')){
         bcPrintPreviewPages();
       }
