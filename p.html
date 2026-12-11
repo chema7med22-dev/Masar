@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><span id='dynPartnerTitleHdr'>بوابة المعمل الشريك</span> — معمل مسار للتحاليل الطبية</title>
+<title>بوابة المعمل الشريك — نتائج التحاليل | معمل مسار للتحاليل الطبية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -373,6 +373,20 @@
       sections += `<div class="a4-dept-bar">${esc(dept.toUpperCase())}</div>` +
         `<table class="a4-tbl"><thead><tr><th style="width:36%">Test Name</th><th style="width:22%">Result</th><th style="width:12%">Unit</th><th style="width:22%">Reference Range</th><th style="width:8%">Flag</th></tr></thead><tbody>` +
         byDept[dept].map(r => {
+          if(r.microReport){
+            const mr = r.microReport;
+            const abRows = Array.isArray(mr.antibiogram) && mr.antibiogram.length
+              ? mr.antibiogram
+              : [...(mr.sensitive||[]).map(a=>({ab:a,res:'S',zone:''})), ...(mr.intermediate||[]).map(a=>({ab:a,res:'I',zone:''})), ...(mr.resistant||[]).map(a=>({ab:a,res:'R',zone:''}))];
+            const resBox = mr.nogrowth
+              ? `<div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:8px;padding:8px 12px;margin:6px 0;color:#15803d;font-weight:800">✅ NO PATHOGENIC GROWTH — ${esc(mr.ngtext || r.result)}</div>`
+              : `<div style="background:#fef2f2;border:1.5px solid #dc2626;border-radius:8px;padding:8px 12px;margin:6px 0;color:#991b1b;font-weight:800">🦠 Isolated Organism: ${esc(mr.org || 'Positive Growth')}${mr.colonyCount ? ' | Colony Count: ' + esc(mr.colonyCount) : ''}${mr.org2 ? ' + ' + esc(mr.org2) : ''}</div>`;
+            const abTbl = (!mr.nogrowth && abRows.length) ? `<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px"><thead><tr style="background:#0f2342;color:#fff"><th style="padding:4px 8px;text-align:left">Antibiotic</th><th style="padding:4px 8px;text-align:center">Zone/MIC</th><th style="padding:4px 8px;text-align:center">Interpretation</th></tr></thead><tbody>` + abRows.map(a => {
+              const st = a.res==='S' ? '<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px;font-weight:800">S — Sensitive</span>' : a.res==='I' ? '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:999px;font-weight:800">I — Intermediate</span>' : '<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:999px;font-weight:800">R — Resistant</span>';
+              return `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:4px 8px;font-weight:700">${esc(a.ab)}</td><td style="padding:4px 8px;text-align:center">${esc(a.zone||'—')}</td><td style="padding:4px 8px;text-align:center">${st}</td></tr>`;
+            }).join('') + `</tbody></table>` : '';
+            return `<tr><td colspan="5" style="padding:8px 4px"><div style="border:1.5px solid #cbd5e1;border-radius:9px;padding:10px 12px;background:#fff"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid #e2e8f0;padding-bottom:6px"><b>🧫 ${esc(mr.ttype || r.name)}</b><span style="font-size:11px;color:#475569">Specimen: ${esc(mr.stype || 'Clinical Specimen')}${mr.cond ? ' | ' + esc(mr.cond) : ''}</span></div>${mr.gram ? `<div style="font-size:11.5px;margin-top:4px"><b>Gram Stain:</b> ${esc(mr.gram)}</div>` : ''}${resBox}${abTbl}${mr.comment ? `<div style="font-size:11.5px;margin-top:6px;background:#f8fafc;padding:6px 9px;border-radius:6px"><b>Comment:</b> ${esc(mr.comment)}</div>` : ''}</div></td></tr>`;
+          }
           const fc = r.flag === 'HIGH' || r.flag === 'CRIT' ? 'fl-high' : (r.flag === 'LOW' ? 'fl-low' : 'fl-ok');
           return `<tr><td><b>${esc(r.name)}</b></td><td class="${fc}">${esc(r.result)}</td><td>${esc(r.unit || '')}</td><td>${esc(r.ref || '')}</td><td class="${fc}">${esc(r.flag || '')}</td></tr>`;
         }).join('') +
